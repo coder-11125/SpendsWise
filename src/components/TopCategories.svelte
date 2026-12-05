@@ -35,7 +35,7 @@
             <div class="h-full rounded-full transition-all duration-500" style="width: {percentage}%; background: {color}"></div>
           </div>
         </div>
-        <span class="text-xs text-slate-400 dark:text-slate-500 w-10 text-right">{percentage.toFixed(0)}%</span>
+        <span class="text-xs text-slate-400 dark:text-slate-500 w-10 text-end">{percentage.toFixed(0)}%</span>
       </div>
     {/each}
     {#if topCategories.length === 0}

@@ -92,7 +92,7 @@
           <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100">{formatWeekRange(summary.weekStartDate, summary.weekEndDate)}</h2>
           {#if change}
             <span class="text-xs font-medium px-2 py-1 rounded-full {change.up ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/20' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20'}">
-              <i class="ph {change.up ? 'ph-trend-up' : 'ph-trend-down'} mr-1"></i>
+              <i class="ph {change.up ? 'ph-trend-up' : 'ph-trend-down'} me-1"></i>
               {t('summaries.vsPreviousWeek', { pct: change.pct })}
             </span>
           {/if}

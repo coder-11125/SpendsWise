@@ -11,15 +11,15 @@
   </div>
 
   <div class="flex justify-end">
-    <p class="max-w-[80%] rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-white">{t('landing.chatPreview.q1')}</p>
+    <p class="max-w-[80%] rounded-2xl rounded-ee-md bg-blue-600 px-4 py-2.5 text-white">{t('landing.chatPreview.q1')}</p>
   </div>
   <div class="flex">
-    <p class="max-w-[85%] rounded-2xl rounded-bl-md bg-slate-100 dark:bg-slate-900 px-4 py-2.5 leading-relaxed">
+    <p class="max-w-[85%] rounded-2xl rounded-es-md bg-slate-100 dark:bg-slate-900 px-4 py-2.5 leading-relaxed">
       {t('landing.chatPreview.a1', { amount: formatMoney(412.8, 'USD'), log: formatMoney(23.5, 'USD') })}
     </p>
   </div>
   <div class="flex justify-end">
-    <p class="max-w-[80%] rounded-2xl rounded-br-md bg-blue-600 px-4 py-2.5 text-white">{t('landing.chatPreview.q2')}</p>
+    <p class="max-w-[80%] rounded-2xl rounded-ee-md bg-blue-600 px-4 py-2.5 text-white">{t('landing.chatPreview.q2')}</p>
   </div>
   <div class="flex">
     <p class="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">

@@ -179,7 +179,7 @@
       </button>
       {#if showChatsMenu}
         <div role="presentation" class="fixed inset-0 z-10" onclick={() => showChatsMenu = false}></div>
-        <div class="absolute right-0 top-full mt-1 w-64 max-w-[calc(100vw_-_1.5rem)] max-h-[min(20rem,60vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-20">
+        <div class="absolute end-0 top-full mt-1 w-64 max-w-[calc(100vw_-_1.5rem)] max-h-[min(20rem,60vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg z-20">
           {#if recentChats.length === 0}
             <p class="text-xs text-slate-400 dark:text-slate-500 px-3 py-3 text-center">{t('ai.noChatsYet')}</p>
           {:else}
@@ -187,7 +187,7 @@
               <div class="flex items-center group {chat.id === activeChat.id ? 'bg-slate-100 dark:bg-slate-700' : ''} hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
                 <button
                   onclick={() => openChat(chat.id)}
-                  class="flex-1 min-w-0 text-left px-3 py-2 text-sm text-slate-700 dark:text-slate-200 truncate {chat.id === activeChat.id ? 'font-medium' : ''}"
+                  class="flex-1 min-w-0 text-start px-3 py-2 text-sm text-slate-700 dark:text-slate-200 truncate {chat.id === activeChat.id ? 'font-medium' : ''}"
                 >
                   {chat.title}
                 </button>
@@ -216,14 +216,14 @@
     {#each messages as msg}
       {#if msg.role === 'user'}
         <div class="flex justify-end">
-          <div class="bg-blue-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 text-sm max-w-[85%]">{msg.content}</div>
+          <div class="bg-blue-600 text-white rounded-2xl rounded-se-none px-4 py-2.5 text-sm max-w-[85%]">{msg.content}</div>
         </div>
       {:else}
         <div class="flex gap-2">
           <div class="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <i class="ph-fill ph-brain text-blue-600 dark:text-blue-400 text-sm"></i>
           </div>
-          <div class="bg-slate-100 dark:bg-slate-700 rounded-2xl rounded-tl-none px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 max-w-[85%] whitespace-pre-wrap">
+          <div class="bg-slate-100 dark:bg-slate-700 rounded-2xl rounded-ss-none px-4 py-2.5 text-sm text-slate-700 dark:text-slate-200 max-w-[85%] whitespace-pre-wrap">
             {#if msg.content === '...'}
               <span class="inline-flex items-center gap-1 py-0.5 text-slate-500 dark:text-slate-300">
                 <span class="typing-dot"></span>
@@ -253,26 +253,26 @@
         </button>
         {#if pickerOpen}
           <div role="presentation" class="fixed inset-0 z-40" onclick={() => pickerOpen = false}></div>
-          <div class="absolute left-0 bottom-full mb-1 w-56 max-w-[calc(100vw_-_1.5rem)] max-h-[min(20rem,50vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 py-1 animate-fade-in">
+          <div class="absolute start-0 bottom-full mb-1 w-56 max-w-[calc(100vw_-_1.5rem)] max-h-[min(20rem,50vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 py-1 animate-fade-in">
             <button
               onclick={() => selectAiSpace(null)}
-              class="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {!pinnedSpaceId ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
+              class="w-full text-start px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {!pinnedSpaceId ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
             >
               <i class="ph ph-user"></i>
               <span class="truncate">{t('header.personal')}</span>
               {#if !pinnedSpaceId}
-                <i class="ph ph-check text-blue-600 ml-auto flex-shrink-0"></i>
+                <i class="ph ph-check text-blue-600 ms-auto flex-shrink-0"></i>
               {/if}
             </button>
             {#each spaces as space (space.id)}
               <button
                 onclick={() => selectAiSpace(space.id)}
-                class="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {pinnedSpaceId === space.id ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
+                class="w-full text-start px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {pinnedSpaceId === space.id ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
               >
                 <i class="ph ph-users-three"></i>
                 <span class="truncate">{space.name}</span>
                 {#if pinnedSpaceId === space.id}
-                  <i class="ph ph-check text-blue-600 ml-auto flex-shrink-0"></i>
+                  <i class="ph ph-check text-blue-600 ms-auto flex-shrink-0"></i>
                 {/if}
               </button>
             {/each}
@@ -308,8 +308,8 @@
         class="w-full resize-none bg-transparent px-3 pt-2.5 pb-1 text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none disabled:opacity-50"
       ></textarea>
       <div class="flex items-center justify-between gap-2 px-2 pb-1.5">
-        <span class="hidden sm:inline pl-1 text-[10px] text-slate-400 dark:text-slate-500">{t('ai.sendHint')}</span>
-        <div class="flex items-center gap-1.5 ml-auto">
+        <span class="hidden sm:inline ps-1 text-[10px] text-slate-400 dark:text-slate-500">{t('ai.sendHint')}</span>
+        <div class="flex items-center gap-1.5 ms-auto">
           <button
             onclick={send}
             disabled={!input.trim() || sending || cooldownTimer > 0}

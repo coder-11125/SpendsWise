@@ -35,7 +35,7 @@
       >
         <i class="ph ph-wallet text-white text-lg"></i>
         {#if collapsed}
-          <span class="hidden lg:flex absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-slate-700 border-2 border-slate-900 items-center justify-center">
+          <span class="hidden lg:flex absolute -bottom-1 -end-1 w-4 h-4 rounded-full bg-slate-700 border-2 border-slate-900 items-center justify-center">
             <i class="ph ph-caret-right text-[7px] text-slate-300"></i>
           </span>
         {/if}
@@ -80,7 +80,7 @@
         <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
           {(email || '?')[0].toUpperCase()}
         </div>
-        <div class="min-w-0 flex-1 text-left {collapsed ? 'lg:hidden' : ''}">
+        <div class="min-w-0 flex-1 text-start {collapsed ? 'lg:hidden' : ''}">
           <p class="text-sm font-medium truncate {activeFilter === 'account' ? 'text-blue-400' : 'text-slate-200'}">{email}</p>
         </div>
       </button>

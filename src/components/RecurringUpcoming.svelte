@@ -111,7 +111,7 @@
         <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('recurring.titleExpense')}</h2>
       </div>
       {#if activeRecurring.length > 0}
-        <div class="text-right">
+        <div class="text-end">
           <p class="text-xs text-slate-500 dark:text-slate-400">{t('recurring.estMonthly')}</p>
           <p class="text-sm font-semibold text-blue-600 dark:text-blue-400">
             {formatMoney(totalMonthly, getCurrentCurrency())}

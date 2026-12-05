@@ -251,11 +251,11 @@
 
   <!-- Summaries has no bottom-nav slot on mobile; the desktop sidebar links it instead. -->
   <button onclick={() => navigate(dashboardPath('summaries'))}
-    class="lg:hidden w-full flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
+    class="lg:hidden w-full flex items-center gap-4 bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5 text-start hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
     <span class="relative grid place-items-center w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 text-blue-600 flex-shrink-0">
       <i class="ph ph-newspaper text-xl"></i>
       {#if hasUnseenSummary()}
-        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-800"></span>
+        <span class="absolute -top-1 -end-1 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-800"></span>
       {/if}
     </span>
     <span class="min-w-0 flex-1">

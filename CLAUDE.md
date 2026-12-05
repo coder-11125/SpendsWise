@@ -56,7 +56,7 @@ src/
 │   ├── calculations.svelte.ts  # Async summary calculations (expense, category and member breakdown)
 │   ├── utils.ts                # Date helpers, trend data
 │   ├── listFilters.ts          # Pure list search/sort/filter logic (`applyListFilters`, `countActiveFilters`) used by ExpenseView's list mode
-│   ├── i18n.svelte.ts          # `t()`, `setLocale()` (bundled en/es; other languages lazy-loaded from `i18n/langs/<code>.ts`), `dir` sync for RTL
+│   ├── i18n.svelte.ts          # `t()`, `setLocale()` (bundled en/es; other languages lazy-loaded from `i18n/langs/<code>.ts`), `dir` sync for RTL (layout uses Tailwind logical utilities — `ps-`/`pe-`/`ms-`/`me-`/`start-`/`end-`/`text-start` — never `pl-`/`left-`/`text-left`)
 │   ├── i18n/languages.ts       # Registry of the 13 target UI languages (en, es, zh, hi, fr, ar, bn, pt, ru, ur, id, de, ja) (code, native label, English name, dir, flatpickr locale). The switcher only lists languages that have a `langs/<code>.ts` dictionary; `languages.test.ts` checks each dictionary has every English key and matching `{placeholders}`
 │   ├── charts.ts               # Canvas pie chart + trend chart renderers
 │   └── constants.ts            # Static data (currencies, colors, categoryIcons)

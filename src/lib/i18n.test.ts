@@ -66,6 +66,22 @@ describe("i18n", () => {
       expect(localStorage.getItem("sw_locale")).toBe("es");
     });
 
+    it("switches to a lazily-loaded language and sets its text direction", async () => {
+      await setLocale("ar");
+      expect(getLocale()).toBe("ar");
+      expect(document.documentElement.dir).toBe("rtl");
+      expect(t("common.cancel")).toBe("إلغاء");
+      await setLocale("fr");
+      expect(document.documentElement.dir).toBe("ltr");
+      expect(t("common.cancel")).toBe("Annuler");
+    });
+
+    it("lists every translated language in the switcher", () => {
+      expect(locales.map((l) => l.code).sort()).toEqual(
+        ["ar", "bn", "de", "en", "es", "fr", "hi", "id", "ja", "pt", "ru", "ur", "zh"]
+      );
+    });
+
     it("syncs document.documentElement.lang", () => {
       setLocale("es");
       expect(document.documentElement.lang).toBe("es");

@@ -51,7 +51,7 @@
               style="width: {percentage}%"
             ></div>
           </div>
-          <p class="text-xs text-right mt-0.5 {isOver ? 'text-rose-500' : 'text-slate-400 dark:text-slate-500'}">
+          <p class="text-xs text-end mt-0.5 {isOver ? 'text-rose-500' : 'text-slate-400 dark:text-slate-500'}">
             {t(isOver ? 'budget.exceeded' : 'budget.used', { percent: percentage.toFixed(0) })}
           </p>
         </div>

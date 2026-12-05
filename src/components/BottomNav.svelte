@@ -27,7 +27,7 @@
   }
 </script>
 
-<nav class="fixed bottom-0 left-0 right-0 z-50 flex items-center justify-center h-[72px] safe-area-bottom lg:hidden pointer-events-none">
+<nav class="fixed bottom-0 start-0 end-0 z-50 flex items-center justify-center h-[72px] safe-area-bottom lg:hidden pointer-events-none">
   <!-- Curved notch background -->
   <div
     class="absolute inset-x-0 bottom-0 h-[60px] bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 rounded-t-[24px] shadow-[0_-2px_12px_rgba(0,0,0,0.06)] pointer-events-auto"

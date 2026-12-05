@@ -93,7 +93,7 @@
           <i class="ph ph-translate"></i>
           <select value={locale} aria-label={t('common.language')}
             onchange={(e) => setLocale((e.target as HTMLSelectElement).value)}
-            class="bg-transparent pr-1 text-sm text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer">
+            class="bg-transparent pe-1 text-sm text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer">
             {#each locales as l (l.code)}
               <option value={l.code}>{l.label}</option>
             {/each}
@@ -167,7 +167,7 @@
         </figure>
         <img src={expenseMobileImg} width="390" height="844" alt={t('landing.img.mobile')}
           loading="lazy" decoding="async"
-          class="hidden md:block absolute -right-6 lg:-right-12 -bottom-10 w-44 lg:w-52 h-auto rounded-[1.75rem] border-[6px] border-slate-900 dark:border-slate-700 shadow-2xl shadow-slate-900/30" />
+          class="hidden md:block absolute -end-6 lg:-end-12 -bottom-10 w-44 lg:w-52 h-auto rounded-[1.75rem] border-[6px] border-slate-900 dark:border-slate-700 shadow-2xl shadow-slate-900/30" />
       </div>
     </section>
 
@@ -267,7 +267,7 @@
               {f.q}
               <i class="ph ph-plus shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-45"></i>
             </summary>
-            <p class="mt-3 pr-10 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{f.a}</p>
+            <p class="mt-3 pe-10 text-sm leading-relaxed text-slate-500 dark:text-slate-400">{f.a}</p>
           </details>
         {/each}
       </div>

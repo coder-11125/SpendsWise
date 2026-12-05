@@ -120,14 +120,14 @@
 
   {#if open}
     <div role="presentation" class="fixed inset-0 z-40" onclick={() => open = false}></div>
-    <div class="absolute left-0 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[32rem] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 p-4 space-y-4 animate-fade-in">
+    <div class="absolute start-0 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-[32rem] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 p-4 space-y-4 animate-fade-in">
       <div>
         <label for="{idPrefix}-filter-search" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">{searchPlaceholder}</label>
         <div class="relative">
           <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
           <input id="{idPrefix}-filter-search" type="text" placeholder={searchPlaceholder}
             bind:value={filters.search}
-            class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            class="w-full ps-9 pe-3 py-1.5 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
       </div>
 
@@ -139,7 +139,7 @@
               class="px-3 py-1.5 text-xs rounded-lg font-medium transition-colors {filters.sortBy === opt.k ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'}">
               {opt.l}
               {#if filters.sortBy === opt.k}
-                <i class="ph ph-caret-{filters.sortDir === 'asc' ? 'up' : 'down'} ml-1"></i>
+                <i class="ph ph-caret-{filters.sortDir === 'asc' ? 'up' : 'down'} ms-1"></i>
               {/if}
             </button>
           {/each}

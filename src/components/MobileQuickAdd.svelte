@@ -221,7 +221,7 @@
               min="0"
               bind:value={amount}
               placeholder="0.00"
-              class="w-full pl-8 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              class="w-full ps-8 pe-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
             />
           </div>
         </div>
@@ -337,15 +337,15 @@
           {#if csvResult}
             <div class="mt-2 px-3 py-2 rounded-lg text-sm {csvResult.success ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
               {#if csvResult.success}
-                <i class="ph ph-check-circle mr-1"></i>
+                <i class="ph ph-check-circle me-1"></i>
               {:else}
-                <i class="ph ph-x-circle mr-1"></i>
+                <i class="ph ph-x-circle me-1"></i>
               {/if}
               {csvResult.message}
               {#if csvResult.success}
-                <button onclick={() => { csvResult = null; onclose?.(); }} class="ml-2 text-blue-600 hover:underline">{t('common.close')}</button>
+                <button onclick={() => { csvResult = null; onclose?.(); }} class="ms-2 text-blue-600 hover:underline">{t('common.close')}</button>
               {:else}
-                <button onclick={() => csvResult = null} class="ml-2 text-blue-600 hover:underline">{t('common.dismiss')}</button>
+                <button onclick={() => csvResult = null} class="ms-2 text-blue-600 hover:underline">{t('common.dismiss')}</button>
               {/if}
             </div>
           {/if}

@@ -70,7 +70,7 @@
     </div>
   </div>
   <div class="flex items-center gap-3">
-    <div class="text-right">
+    <div class="text-end">
       <p class="{options.amountColorClass} font-semibold">{options.amountPrefix}{formatMoney(convertedAmount, convertedCurrency)}</p>
       <p class="text-xs text-slate-400 dark:text-slate-500">
         {#if item.currency !== getCurrentCurrency()}

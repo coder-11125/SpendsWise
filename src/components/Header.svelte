@@ -91,10 +91,10 @@
 
         {#if switcherOpen}
           <div role="presentation" class="fixed inset-0 z-40" onclick={() => switcherOpen = false}></div>
-          <div class="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-56 max-h-[min(20rem,60vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 py-1 animate-fade-in">
+          <div class="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:end-0 sm:mt-2 sm:w-56 max-h-[min(20rem,60vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 py-1 animate-fade-in">
             <button
               onclick={() => selectSpace(null)}
-              class="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {!currentSpaceId ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
+              class="w-full text-start px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors {!currentSpaceId ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
             >
               <i class="ph ph-user"></i>
               {t('header.personal')}
@@ -102,7 +102,7 @@
             {#each spaces as space (space.id)}
               <button
                 onclick={() => selectSpace(space.id)}
-                class="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors truncate {currentSpaceId === space.id ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
+                class="w-full text-start px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors truncate {currentSpaceId === space.id ? 'text-blue-600 font-medium' : 'text-slate-700 dark:text-slate-200'}"
               >
                 <i class="ph ph-users-three"></i>
                 <span class="truncate">{space.name}</span>
@@ -111,7 +111,7 @@
             <div class="border-t border-slate-100 dark:border-slate-700 my-1"></div>
             <button
               onclick={() => { switcherOpen = false; navigate(dashboardPath('spaces')); }}
-              class="w-full text-left px-3 py-2 text-sm flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              class="w-full text-start px-3 py-2 text-sm flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
             >
               <i class="ph ph-gear"></i>
               {t('header.manageHubs')}
@@ -134,7 +134,7 @@
 
         {#if notificationsOpen}
           <div role="presentation" class="fixed inset-0 z-40" onclick={() => notificationsOpen = false}></div>
-          <div class="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-80 max-h-[min(24rem,70vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 p-3 animate-fade-in">
+          <div class="fixed inset-x-3 top-[4.5rem] sm:absolute sm:inset-x-auto sm:top-auto sm:end-0 sm:mt-2 sm:w-80 max-h-[min(24rem,70vh)] overflow-y-auto bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded-lg shadow-lg z-50 p-3 animate-fade-in">
             <div class="flex items-center justify-between mb-2">
               <h2 class="font-semibold text-slate-800 dark:text-slate-100">{t('header.notifications')}</h2>
               {#if pendingInvites.length > 0}
