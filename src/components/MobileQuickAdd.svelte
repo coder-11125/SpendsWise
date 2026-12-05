@@ -12,7 +12,7 @@
 
   const currencySymbol = $derived(getCurrencySymbol(getCurrentCurrency()));
 
-  let amount = $state(0);
+  let amount = $state<number | null>(null);
   let category = $state('');
   let date = $state(new Date().toISOString().split('T')[0]);
   let name = $state('');
@@ -95,7 +95,7 @@
   async function handleSubmit(e: Event) {
     e.preventDefault();
     error = '';
-    if (Number.isNaN(amount) || !category || !date) {
+    if (amount === null || Number.isNaN(amount) || !category || !date) {
       error = t('form.fillRequired');
       return;
     }
@@ -113,7 +113,7 @@
       const entry = await saveTransaction({ amount, category, date, name, note, recurrence });
       if (entry) {
         addExpenseItem(entry);
-        amount = 0;
+        amount = null;
         category = '';
         date = new Date().toISOString().split('T')[0];
         name = '';
