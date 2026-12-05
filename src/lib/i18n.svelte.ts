@@ -1,8 +1,9 @@
 import { en } from "./i18n/en.js";
 import { es, serverErrors as esServerErrors } from "./i18n/es.js";
 import type { Dict, Message } from "./i18n/types.js";
+import { languages, languageByCode, matchBrowserLanguage } from "./i18n/languages.js";
 
-export type Locale = "en" | "es";
+export type Locale = string;
 
 export interface LocaleOption {
   code: Locale;
@@ -10,46 +11,87 @@ export interface LocaleOption {
   label: string;
 }
 
-export const locales: LocaleOption[] = [
-  { code: "en", label: "English" },
-  { code: "es", label: "Español" },
-];
-
+// English and Spanish are bundled; every other language is loaded on demand.
 export const dictionaries: Record<Locale, Dict> = { en, es };
+const lazyLoaders = import.meta.glob<{ dict: Dict; serverErrors?: Record<string, string> }>("./i18n/langs/*.ts");
+
+// Only languages that actually have a dictionary are offered in the switcher.
+export const locales: LocaleOption[] = languages
+  .filter(({ code }) => dictionaries[code] || lazyLoaders[`./i18n/langs/${code}.ts`])
+  .map(({ code, label }) => ({ code, label }));
 
 const STORAGE_KEY = "sw_locale";
 
 function detectLocale(): Locale {
   if (typeof localStorage !== "undefined") {
     const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "en" || stored === "es") return stored;
+    if (stored && languageByCode[stored]) return stored;
   }
   if (typeof navigator !== "undefined") {
-    return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+    for (const tag of [navigator.language, ...(navigator.languages ?? [])]) {
+      const match = tag ? matchBrowserLanguage(tag) : null;
+      if (match) return match;
+    }
   }
   return "en";
 }
 
-let locale = $state<Locale>(detectLocale());
+const initialLocale = detectLocale();
+let locale = $state<Locale>(dictionaries[initialLocale] ? initialLocale : "en");
+let requestedLocale: Locale = locale;
 
-function syncDocumentLang() {
-  if (typeof document !== "undefined") document.documentElement.lang = locale;
+function applyDocumentLang(l: Locale) {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = l;
+  document.documentElement.dir = languageByCode[l]?.dir ?? "ltr";
 }
-syncDocumentLang();
+applyDocumentLang(locale);
 
 export function getLocale(): Locale {
   return locale;
 }
 
-export function setLocale(next: Locale): void {
-  locale = next;
-  if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, next);
-  if (typeof document !== "undefined") document.documentElement.lang = next;
+async function loadDictionary(code: Locale): Promise<boolean> {
+  if (dictionaries[code]) return true;
+  const loader = lazyLoaders[`./i18n/langs/${code}.ts`];
+  if (!loader) return false;
+  try {
+    const mod = await loader();
+    dictionaries[code] = mod.dict;
+    if (mod.serverErrors) serverErrorMaps[code] = mod.serverErrors;
+    return true;
+  } catch (e) {
+    console.warn(`Could not load language "${code}":`, e);
+    return false;
+  }
 }
 
-/** Human-readable language name for a locale code (server prompt use). */
+function applyLocale(next: Locale) {
+  locale = next;
+  if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, next);
+  applyDocumentLang(next);
+}
+
+/**
+ * Switch the UI language. Bundled languages switch synchronously; others load
+ * their dictionary first (the promise resolves once the switch has happened).
+ */
+export function setLocale(next: Locale): Promise<void> {
+  requestedLocale = next;
+  if (dictionaries[next]) {
+    applyLocale(next);
+    return Promise.resolve();
+  }
+  return loadDictionary(next).then((ok) => {
+    if (ok && requestedLocale === next) applyLocale(next);
+  });
+}
+
+if (!dictionaries[initialLocale]) void setLocale(initialLocale);
+
+/** Human-readable English language name for a locale code (server prompt use). */
 export function localeName(l: Locale): string {
-  return l === "es" ? "Spanish" : "English";
+  return languageByCode[l]?.name ?? "English";
 }
 
 function interpolate(template: string, params?: Record<string, string | number>): string {
@@ -91,7 +133,7 @@ export function formatNumber(value: number, decimals = 2): string {
 
 // Server-originated error messages are English; map them to the active UI
 // language before display. Missing entries fall back to the original text.
-const serverErrorMaps: Partial<Record<Locale, Record<string, string>>> = {
+const serverErrorMaps: Record<Locale, Record<string, string>> = {
   es: esServerErrors,
 };
 

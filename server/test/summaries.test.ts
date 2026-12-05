@@ -99,8 +99,30 @@ describe("GET /api/summaries language", () => {
 
     expect(res.status).toBe(200);
     const prompt = createMock.mock.calls[0][0].messages[0].content as string;
-    expect(prompt).toMatch(/in Spanish \(es\)/i);
+    expect(prompt).toMatch(/in Spanish/i);
     expect(res.body.summaries[0]).toMatchObject({ narrative: "Resumen semanal en español.", aiGenerated: true, lang: "es" });
+  });
+
+  it("supports other languages: fallback text and prompt name the language", async () => {
+    const { _id, token } = await createUser();
+    await addExpense(_id, 1);
+    createMock.mockRejectedValue(new Error("groq down"));
+
+    const res = await request(app).get("/api/summaries?lang=fr").set(as(token));
+
+    expect(res.status).toBe(200);
+    expect(res.body.summaries[0]).toMatchObject({ lang: "fr", aiGenerated: false });
+    expect(res.body.summaries[0].narrative).toMatch(/^Cette semaine, vous avez dépensé/);
+  });
+
+  it("falls back to English for an unsupported lang", async () => {
+    const { _id, token } = await createUser();
+    await addExpense(_id, 1);
+    createMock.mockRejectedValue(new Error("groq down"));
+
+    const res = await request(app).get("/api/summaries?lang=xx").set(as(token));
+
+    expect(res.body.summaries[0].lang).toBe("en");
   });
 
   it("keeps the English fallback, with currency formatting, when lang is omitted", async () => {

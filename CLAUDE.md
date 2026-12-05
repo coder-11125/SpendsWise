@@ -56,6 +56,8 @@ src/
 │   ├── calculations.svelte.ts  # Async summary calculations (expense, category and member breakdown)
 │   ├── utils.ts                # Date helpers, trend data
 │   ├── listFilters.ts          # Pure list search/sort/filter logic (`applyListFilters`, `countActiveFilters`) used by ExpenseView's list mode
+│   ├── i18n.svelte.ts          # `t()`, `setLocale()` (bundled en/es; other languages lazy-loaded from `i18n/langs/<code>.ts`), `dir` sync for RTL
+│   ├── i18n/languages.ts       # Registry of all 48 target UI languages (code, native label, English name, dir, flatpickr locale). The switcher only lists languages that have a `langs/<code>.ts` dictionary; `languages.test.ts` checks each dictionary has every English key and matching `{placeholders}`
 │   ├── charts.ts               # Canvas pie chart + trend chart renderers
 │   └── constants.ts            # Static data (currencies, colors, categoryIcons)
 ├── components/
@@ -97,6 +99,7 @@ server/src/
 ├── config.ts                   # Environment variable loading (MongoDB, JWT, CSRF, Groq, Pusher, Google)
 ├── db.ts                       # MongoDB connection with reconnect logic (main database)
 ├── lib/
+│   ├── languages.ts            # Server-side language table (AI prompt name, Intl locale, plain-numbers recap template) for summaries and AI chat; `resolveLang()` falls back to `en`
 │   ├── pusher.ts               # Pusher real-time notifications (per-user `user-{id}` and per-Hub `space-{id}` channels)
 │   ├── recurringScheduler.ts   # Atomic recurring generator: global scan (cron), per-user/per-Hub lazy catch-up, and the 60s interval used only by the standalone server
 │   ├── spaceDb.ts              # Resolves each Hub's own MongoDB database/model via mongoose useDb()

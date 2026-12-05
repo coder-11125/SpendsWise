@@ -92,7 +92,7 @@
         <label class="hidden lg:flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
           <i class="ph ph-translate"></i>
           <select value={locale} aria-label={t('common.language')}
-            onchange={(e) => setLocale((e.target as HTMLSelectElement).value as 'en' | 'es')}
+            onchange={(e) => setLocale((e.target as HTMLSelectElement).value)}
             class="bg-transparent pr-1 text-sm text-slate-600 dark:text-slate-300 focus:outline-none cursor-pointer">
             {#each locales as l (l.code)}
               <option value={l.code}>{l.label}</option>
@@ -297,7 +297,7 @@
         <label class="mt-5 inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400">
           <i class="ph ph-translate"></i>
           <select value={locale} aria-label={t('common.language')}
-            onchange={(e) => setLocale((e.target as HTMLSelectElement).value as 'en' | 'es')}
+            onchange={(e) => setLocale((e.target as HTMLSelectElement).value)}
             class="bg-transparent text-sm focus:outline-none cursor-pointer">
             {#each locales as l (l.code)}
               <option value={l.code}>{l.label}</option>

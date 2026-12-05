@@ -332,6 +332,16 @@ describe("AI chat agentic tools", () => {
     expect(systemPrompt).toMatch(/reply in spanish/i);
   });
 
+  it("instructs the model to reply in other supported languages by name", async () => {
+    const { token } = await createUser();
+    createMock.mockResolvedValueOnce(finalMessage("Bonjour"));
+
+    await request(app).post("/api/ai/chat").set(as(token)).send({ message: "salut", lang: "fr" });
+
+    const systemPrompt = createMock.mock.calls[0][0].messages[0].content as string;
+    expect(systemPrompt).toMatch(/reply in french/i);
+  });
+
   it("keeps the English default when lang is omitted", async () => {
     const { token } = await createUser();
     createMock.mockResolvedValueOnce(finalMessage("You spent $40."));

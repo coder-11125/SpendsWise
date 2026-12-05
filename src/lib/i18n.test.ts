@@ -21,7 +21,7 @@ describe("i18n", () => {
   });
 
   it("exposes the configured locales", () => {
-    expect(locales.map((l) => l.code)).toEqual(["en", "es"]);
+    expect(locales.map((l) => l.code).slice(0, 2)).toEqual(["en", "es"]);
   });
 
   describe("t() interpolation", () => {
@@ -159,17 +159,17 @@ describe("i18n", () => {
       expect(mod.getLocale()).toBe("es");
     });
 
-    it("defaults to English for non-Spanish browser languages", async () => {
+    it("defaults to English for unsupported browser languages", async () => {
       vi.resetModules();
       localStorage.clear();
-      vi.spyOn(navigator, "language", "get").mockReturnValue("fr-FR");
+      vi.spyOn(navigator, "language", "get").mockReturnValue("xx-YY");
       const mod = await import("./i18n.svelte.js");
       expect(mod.getLocale()).toBe("en");
     });
 
     it("ignores an invalid saved value and falls back to the browser language", async () => {
       vi.resetModules();
-      localStorage.setItem("sw_locale", "fr");
+      localStorage.setItem("sw_locale", "xx");
       vi.spyOn(navigator, "language", "get").mockReturnValue("en-US");
       const mod = await import("./i18n.svelte.js");
       expect(mod.getLocale()).toBe("en");

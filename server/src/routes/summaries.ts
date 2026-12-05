@@ -1,3 +1,4 @@
+import { LANGUAGES, resolveLang, languageName, fillTemplate } from "../lib/languages.js";
 import { Router } from "express";
 import mongoose, { Model } from "mongoose";
 import Groq from "groq-sdk";
@@ -198,27 +199,25 @@ function fingerprint(week: Tx[], prev: Tx[], converted: boolean, memberNames: Re
 
 function moneyFormatter(lang: string, currency: string): (n: number) => string {
   try {
-    const fmt = new Intl.NumberFormat(lang === "es" ? "es-ES" : "en-US", { style: "currency", currency });
+    const fmt = new Intl.NumberFormat(LANGUAGES[lang]?.intl ?? "en-US", { style: "currency", currency });
     return (n) => fmt.format(n);
   } catch {
     return (n) => `${n.toFixed(2)} ${currency}`;
   }
 }
 
+const SENTENCE_END: Record<string, string> = {
+  zh: "。", "zh-Hant": "。", ja: "。", hi: "।", bn: "।", mr: "।", ne: "।", am: "።", my: "။",
+};
+
 function fallbackNarrative(stats: WeekStats, lang: string, currency: string): string {
   const m = moneyFormatter(lang, currency);
+  const tpl = LANGUAGES[lang] ?? LANGUAGES.en;
   const top = stats.byCategory[0];
-  if (lang === "es") {
-    return (
-      `Esta semana gastaste ${m(stats.totalExpense)} en ${stats.transactionCount} transacción(es)` +
-      (top ? `, siendo ${top.category} tu categoría más grande con ${m(top.amount)}` : "") +
-      `.`
-    );
-  }
   return (
-    `This week you spent ${m(stats.totalExpense)} across ${stats.transactionCount} transaction(s)` +
-    (top ? `, with ${top.category} as your largest category at ${m(top.amount)}` : "") +
-    `.`
+    fillTemplate(tpl.main, { total: m(stats.totalExpense), count: stats.transactionCount }) +
+    (top ? fillTemplate(tpl.top, { cat: top.category, amount: m(top.amount) }) : "") +
+    (SENTENCE_END[lang] ?? ".")
   );
 }
 
@@ -282,7 +281,7 @@ phrases like "great job" or "you should budget better" unless directly tied to a
 Write 3-4 short, dense paragraphs, then a "Highlights" section with 2-4 bullet points calling out concrete
 things (e.g. the single largest expense with its amount and note, the category that grew or shrank the most
 vs last week with the actual percentage, an unusually high-frequency category).${
-  lang === "es" ? "\nWrite the summary in Spanish (es). Use natural, conversational Spanish." : ""
+  lang !== "en" ? `\nWrite the summary in ${languageName(lang)}. Use natural, conversational ${languageName(lang)}.` : ""
 }${
   ledgerName
     ? `\nThis is a shared household ledger ("${ledgerName}"). Mention how spending split between members.`
@@ -358,7 +357,7 @@ router.get(
 
     const user = await UserModel.findById(req.userId).select("timezone").lean();
     const timezone = user?.timezone || "UTC";
-    const lang = req.query.lang === "es" ? "es" : "en";
+    const lang = resolveLang(req.query.lang);
     const requestedCurrency = typeof req.query.currency === "string" ? req.query.currency.toUpperCase() : "";
     const currency = /^[A-Z]{3}$/.test(requestedCurrency) ? requestedCurrency : "USD";
 

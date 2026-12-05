@@ -1,3 +1,4 @@
+import { resolveLang, languageName } from "../lib/languages.js";
 import { Router } from "express";
 import mongoose, { Model } from "mongoose";
 import Groq from "groq-sdk";
@@ -401,12 +402,11 @@ router.post(
       });
 
       const today = new Date().toISOString().substring(0, 10);
+      const langCode = resolveLang(lang);
       const languageLine =
-        lang === "es"
-          ? "\nReply in Spanish (es). Use natural, conversational Spanish."
-          : lang && lang !== "en"
-            ? `\nReply in the user's language (locale: ${lang}).`
-            : "\nReply in English.";
+        langCode === "en"
+          ? "\nReply in English."
+          : `\nReply in ${languageName(langCode)}. Use natural, conversational ${languageName(langCode)}.`;
       const systemPrompt = `You are a personal finance assistant for SpendsWise.
 Today: ${today}
 Context: ${contextName}
