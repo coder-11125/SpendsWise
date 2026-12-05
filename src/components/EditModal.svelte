@@ -14,7 +14,7 @@
     onsaved?: () => void;
   }>();
 
-  let amount = $state(0);
+  let amount = $state<number | null>(null);
   let category = $state('');
   let date = $state('');
   let name = $state('');
@@ -82,7 +82,7 @@
     e.preventDefault();
     if (!expenseItem) return;
     error = '';
-    if (Number.isNaN(amount) || !category || !date) {
+    if (amount === null || Number.isNaN(amount) || !category || !date) {
       error = t('form.fillRequired');
       return;
     }
