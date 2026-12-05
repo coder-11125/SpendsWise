@@ -7,7 +7,6 @@ export interface Recurrence {
 
 export interface Expense {
   id: string;
-  type: 'income' | 'expense';
   amount: number;
   category: string;
   date: string;
@@ -45,18 +44,6 @@ export interface CurrencyRates {
   };
 }
 
-export interface Summary {
-  income: number;
-  expenses: number;
-  balance: number;
-}
-
-export interface IncomeSummary {
-  total: number;
-  count: number;
-  average: number;
-}
-
 export interface ExpenseSummary {
   total: number;
   count: number;
@@ -91,7 +78,6 @@ export interface WeeklySummaryCategory {
 
 export interface WeeklySummaryMember {
   name: string;
-  income: number;
   expense: number;
 }
 
@@ -105,9 +91,7 @@ export interface WeeklySummary {
   converted: boolean;          // false = some amounts couldn't be converted (no live rates)
   legacy?: boolean;            // recap from before per-ledger caching
   stats: {
-    totalIncome: number;
     totalExpense: number;
-    net: number;
     transactionCount: number;
     byCategory: WeeklySummaryCategory[];
     byMember?: WeeklySummaryMember[];  // Hub ledgers only

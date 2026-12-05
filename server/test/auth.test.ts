@@ -210,7 +210,6 @@ describe("account deletion", () => {
 
     await ExpenseModel.create({
       userId: _id,
-      type: "expense",
       amount: 25,
       category: "Food",
       date: new Date(),
@@ -221,7 +220,7 @@ describe("account deletion", () => {
       weekEndDate: "2026-08-02",
       timezone: "UTC",
       narrative: "test summary",
-      stats: { totalIncome: 0, totalExpense: 25, net: -25, transactionCount: 1, byCategory: [] },
+      stats: { totalExpense: 25, transactionCount: 1, byCategory: [] },
     });
     const space = await SpaceModel.create({
       name: "My Hub",

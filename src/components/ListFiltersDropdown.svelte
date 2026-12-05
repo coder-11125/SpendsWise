@@ -7,9 +7,8 @@
 
   // One dropdown holding search, sort and every list filter. Mounted only in
   // list mode, so flatpickr attaches/detaches with the panel's date inputs.
-  let { filters = $bindable(), type, items, searchPlaceholder, idPrefix } = $props<{
+  let { filters = $bindable(), items, searchPlaceholder, idPrefix } = $props<{
     filters: ListFilters;
-    type: 'expense' | 'income';
     items: Expense[];
     searchPlaceholder: string;
     idPrefix: string;
@@ -21,7 +20,7 @@
   let fpFrom = $state<any>(null);
   let fpTo = $state<any>(null);
 
-  let availableCategories = $derived(getAllCategories(type));
+  let availableCategories = $derived(getAllCategories());
   let availableContributors = $derived.by(() => {
     const space = getCurrentSpace();
     if (space) return space.members.map(m => m.nickname).filter(Boolean).sort();

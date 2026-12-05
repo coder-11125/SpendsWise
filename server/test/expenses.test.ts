@@ -13,7 +13,6 @@ app.use(express.json());
 app.use("/api/expenses", expenseRouter);
 
 const validBody = {
-  type: "expense",
   amount: 25.5,
   category: "Food & Dining",
   date: "2026-01-15",
@@ -50,7 +49,6 @@ describe("expense CRUD", () => {
   it("validates required fields and types on create", async () => {
     const { token } = await createUser();
     const badCases: Array<Record<string, unknown>> = [
-      { ...validBody, type: "savings" },
       { ...validBody, amount: 0 },
       { ...validBody, amount: -5 },
       { ...validBody, amount: "25" },
@@ -202,8 +200,8 @@ describe("bulk import", () => {
       .set(as(user.token))
       .send({
         rows: [
-          { type: "expense", amount: 10, category: "A", date: "2026-01-01" },
-          { type: "income", amount: 100, category: "Salary", date: "2026-01-02" },
+          { amount: 10, category: "A", date: "2026-01-01" },
+          { amount: 100, category: "Rent", date: "2026-01-02" },
         ],
       });
     expect(res.status).toBe(201);
@@ -216,7 +214,6 @@ describe("bulk import", () => {
   it("rejects more than 500 rows", async () => {
     const user = await createUser();
     const rows = Array.from({ length: 501 }, (_, i) => ({
-      type: "expense",
       amount: 1,
       category: "C",
       date: "2026-01-01",
@@ -233,8 +230,8 @@ describe("bulk import", () => {
       .set(as(user.token))
       .send({
         rows: [
-          { type: "expense", amount: 10, category: "OK", date: "2026-01-01" },
-          { type: "expense", amount: -1, category: "Bad", date: "2026-01-02" },
+          { amount: 10, category: "OK", date: "2026-01-01" },
+          { amount: -1, category: "Bad", date: "2026-01-02" },
         ],
       });
     expect(res.status).toBe(400);
@@ -252,7 +249,6 @@ describe("lazy recurring catch-up on ledger read", () => {
     const due = dueDate();
     await ExpenseModel.create({
       userId: user._id,
-      type: "expense",
       amount: 12,
       category: "Subscriptions",
       currency: "USD",
@@ -283,7 +279,6 @@ describe("lazy recurring catch-up on ledger read", () => {
     const due = dueDate();
     await ExpenseModel.create({
       userId: withDue._id,
-      type: "expense",
       amount: 5,
       category: "Due",
       currency: "USD",
@@ -292,7 +287,6 @@ describe("lazy recurring catch-up on ledger read", () => {
     });
     await ExpenseModel.create({
       userId: other._id,
-      type: "expense",
       amount: 5,
       category: "Other",
       currency: "USD",
@@ -311,7 +305,6 @@ describe("lazy recurring catch-up on ledger read", () => {
     const future = new Date(Date.now() + 60 * 60 * 1000);
     await ExpenseModel.create({
       userId: user._id,
-      type: "expense",
       amount: 9,
       category: "Future",
       currency: "USD",

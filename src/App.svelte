@@ -23,7 +23,6 @@
   // initial bundle only pays for what's shown on first paint. Each loader
   // result is cached in its slot so re-opening/re-navigating doesn't re-fetch.
   let LandingView = $state<any>(null);
-  let IncomeView = $state<any>(null);
   let AccountView = $state<any>(null);
   let SummariesView = $state<any>(null);
   let SpacesView = $state<any>(null);
@@ -36,7 +35,6 @@
 
   $effect(() => {
     if (view === 'landing' && !LandingView) import('./views/LandingView.svelte').then(m => LandingView = m.default);
-    else if (view === 'income' && !IncomeView) import('./views/IncomeView.svelte').then(m => IncomeView = m.default);
     else if (view === 'account' && !AccountView) import('./views/AccountView.svelte').then(m => AccountView = m.default);
     else if (view === 'summaries' && !SummariesView) import('./views/SummariesView.svelte').then(m => SummariesView = m.default);
     else if (view === 'spaces' && !SpacesView) import('./views/SpacesView.svelte').then(m => SpacesView = m.default);
@@ -67,11 +65,9 @@
     if (typeof window !== 'undefined') {
       const listener = (e: Event) => handleEditItem(e as CustomEvent<Expense>);
       window.addEventListener('edit-expense', listener as EventListener);
-      window.addEventListener('edit-income', listener as EventListener);
       window.addEventListener('edit-item', listener as EventListener);
       return () => {
         window.removeEventListener('edit-expense', listener as EventListener);
-        window.removeEventListener('edit-income', listener as EventListener);
         window.removeEventListener('edit-item', listener as EventListener);
       };
     }
@@ -129,8 +125,6 @@
     <main class="flex-1 min-h-0 {view === 'ai' ? 'flex flex-col overflow-hidden' : 'overflow-y-auto overflow-x-hidden custom-scrollbar p-4 lg:p-6 pb-20 lg:pb-6'}">
       {#if view === 'expense'}
         <ExpenseView />
-      {:else if view === 'income' && IncomeView}
-        <IncomeView />
       {:else if view === 'account' && AccountView}
         <AccountView />
       {:else if view === 'summaries' && SummariesView}

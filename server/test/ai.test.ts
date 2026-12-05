@@ -74,7 +74,7 @@ describe("AI chat agentic tools", () => {
     const { _id, token } = await createUser();
     scriptToolRound(
       "add_transaction",
-      { type: "expense", amount: 12.5, category: "Food & Dining", note: "lunch" },
+      { amount: 12.5, category: "Food & Dining", note: "lunch" },
       "Added $12.50 to Food & Dining."
     );
 
@@ -98,7 +98,6 @@ describe("AI chat agentic tools", () => {
     const { _id, token } = await createUser();
     const expense = await ExpenseModel.create({
       userId: _id,
-      type: "expense",
       amount: 40,
       category: "Groceries",
       date: new Date(),
@@ -133,7 +132,7 @@ describe("AI chat agentic tools", () => {
 
     scriptToolRound(
       "add_transaction",
-      { type: "expense", amount: 89.9, category: "Utilities", note: "electric bill" },
+      { amount: 89.9, category: "Utilities", note: "electric bill" },
       "Logged the electric bill in Family."
     );
 
@@ -164,7 +163,6 @@ describe("AI chat agentic tools", () => {
     const spaceModel = getSpaceExpenseModel(space._id.toString());
     const expense = await spaceModel.create({
       authorUserId: _id,
-      type: "expense",
       amount: 60,
       category: "Groceries",
       date: new Date(),
@@ -197,7 +195,6 @@ describe("AI chat agentic tools", () => {
     const spaceModel = getSpaceExpenseModel(space._id.toString());
     const expense = await spaceModel.create({
       authorUserId: _id,
-      type: "expense",
       amount: 12,
       category: "Shopping",
       date: new Date(),
@@ -229,7 +226,6 @@ describe("AI chat agentic tools", () => {
     const spaceModel = getSpaceExpenseModel(space._id.toString());
     const expense = await spaceModel.create({
       authorUserId: _id,
-      type: "expense",
       amount: 12,
       category: "Shopping",
       date: new Date(),
@@ -299,7 +295,6 @@ describe("AI chat agentic tools", () => {
     const { _id, token } = await createUser();
     const expense = await ExpenseModel.create({
       userId: _id,
-      type: "expense",
       amount: 40,
       category: "Groceries",
       date: new Date(),

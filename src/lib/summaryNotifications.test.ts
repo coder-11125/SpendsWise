@@ -15,7 +15,7 @@ function summary(weekStartDate: string, weekEndDate: string, spaceId: string | n
       lang: "en",
       aiGenerated: true,
       converted: true,
-      stats: { totalIncome: 0, totalExpense: 0, net: 0, transactionCount: 3, byCategory: [], previousWeekExpense: null },
+      stats: { totalExpense: 0, transactionCount: 3, byCategory: [], previousWeekExpense: null },
     },
   };
 }

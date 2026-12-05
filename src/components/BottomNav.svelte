@@ -14,7 +14,6 @@
 
   let navItems = $derived([
     { filter: 'expense', icon: 'ph-trend-down', label: t('nav.expense') },
-    { filter: 'income', icon: 'ph-trend-up', label: t('nav.income') },
   ]);
 
   let rightItems = $derived([

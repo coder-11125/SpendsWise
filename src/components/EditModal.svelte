@@ -14,7 +14,6 @@
     onsaved?: () => void;
   }>();
 
-  let type = $state<'income' | 'expense'>('expense');
   let amount = $state(0);
   let category = $state('');
   let date = $state('');
@@ -35,7 +34,6 @@
 
   $effect(() => {
     if (expenseItem) {
-      type = expenseItem.type;
       amount = expenseItem.amount;
       category = expenseItem.category;
       date = expenseItem.date;
@@ -84,7 +82,7 @@
     e.preventDefault();
     if (!expenseItem) return;
     error = '';
-    if (!type || Number.isNaN(amount) || !category || !date) {
+    if (Number.isNaN(amount) || !category || !date) {
       error = t('form.fillRequired');
       return;
     }
@@ -104,7 +102,7 @@
       }
 
       const updated = await updateExpenseOnServer(expenseItem.id, {
-        type, amount, category, date, name, note, currency: getCurrentCurrency(),
+        amount, category, date, name, note, currency: getCurrentCurrency(),
         recurrence,
       });
       updateExpenseItem(updated);
@@ -129,20 +127,6 @@
 
       <form onsubmit={handleSubmit} class="space-y-4">
         <div>
-          <label for="edit-type" class="block text-sm font-medium text-slate-700 mb-2">{t('form.categoryType')}</label>
-          <div class="flex gap-3">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="editType" value="expense" bind:group={type} class="text-rose-500 focus:ring-rose-500" />
-              <span class="text-sm text-slate-700">{t('type.expense')}</span>
-            </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="editType" value="income" bind:group={type} class="text-emerald-500 focus:ring-emerald-500" />
-              <span class="text-sm text-slate-700">{t('type.income')}</span>
-            </label>
-          </div>
-        </div>
-
-        <div>
           <label for="editAmount" class="block text-sm font-medium text-slate-700 mb-1">{t('form.amount')}</label>
           <div class="relative">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm font-medium">$</span>
@@ -162,7 +146,6 @@
           <label for="editCategory" class="block text-sm font-medium text-slate-700 mb-1">{t('form.categoryType')}</label>
           <CategorySelect
             id="editCategory"
-            type={type}
             bind:value={category}
             selectClass="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
           />

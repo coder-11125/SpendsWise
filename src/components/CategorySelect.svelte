@@ -2,22 +2,22 @@
   import { getAllCategories, getCustomCategories, addCustomCategory, removeCustomCategory, confirmDialog } from '../lib/state.svelte.js';
   import { t } from '../lib/i18n.svelte.js';
 
-  let { type = 'expense', value = $bindable(''), selectClass = '', id = '' } = $props();
+  let { value = $bindable(''), selectClass = '', id = '' } = $props();
 
   let adding = $state(false);
   let newCategory = $state('');
   let inputEl = $state<HTMLInputElement | null>(null);
 
   let categories = $derived.by(() => {
-    const cats = getAllCategories(type);
+    const cats = getAllCategories();
     return value && !cats.includes(value) ? [value, ...cats] : cats;
   });
-  let isCustomSelected = $derived(getCustomCategories(type).includes(value));
+  let isCustomSelected = $derived(getCustomCategories().includes(value));
 
   async function deleteSelected() {
     if (!isCustomSelected) return;
     if (!await confirmDialog(t('category.deleteConfirm', { name: value }))) return;
-    removeCustomCategory(type, value);
+    removeCustomCategory(value);
     value = '';
   }
 
@@ -33,7 +33,7 @@
   }
 
   function confirmAdd() {
-    const name = addCustomCategory(type, newCategory);
+    const name = addCustomCategory(newCategory);
     if (name) value = name;
     adding = false;
   }

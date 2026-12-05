@@ -1,4 +1,4 @@
-import { API_BASE, POLL_INTERVAL_MS, defaultExpenseCategories, defaultIncomeCategories } from './constants.js';
+import { API_BASE, POLL_INTERVAL_MS, defaultExpenseCategories } from './constants.js';
 import type { Expense, CurrencyRates, CategoryData, Space, LatestSummary } from '../types.js';
 
 let _csrfToken = $state<string | null>(null);
@@ -12,7 +12,6 @@ let _currentSpaceId = $state<string | null>(null);
 let _pendingInvites = $state<Space[]>([]);
 let _currentFilter = $state<string>('all');
 let _expenseTrendRange = $state<string>('month');
-let _incomeTrendRange = $state<string>('month');
 let _budgetGoals = $state<Record<string, number>>(JSON.parse(localStorage.getItem('sw_budget_goals') || '{}'));
 let _currencyRates = $state<CurrencyRates>(JSON.parse(localStorage.getItem('sw_currency_rates') || '{}'));
 let _lastRateFetch = $state<number>(parseInt(localStorage.getItem('sw_last_rate_fetch') || '0', 10));
@@ -61,94 +60,63 @@ let _expenseChartData = $state<CategoryData[]>([]);
 let _expenseChartTotal = $state<number>(0);
 let _rateFetchAttempts: Record<string, number> = {};
 
-function loadCustomCategories(): { expense: string[]; income: string[] } {
+function loadList(key: string): string[] {
   try {
-    const parsed = JSON.parse(localStorage.getItem('sw_custom_categories') || '{}');
-    return {
-      expense: Array.isArray(parsed.expense) ? parsed.expense : [],
-      income: Array.isArray(parsed.income) ? parsed.income : [],
-    };
+    const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+    return Array.isArray(parsed.expense) ? parsed.expense : [];
   } catch {
-    return { expense: [], income: [] };
+    return [];
   }
 }
 
-let _customCategories = $state<{ expense: string[]; income: string[] }>(loadCustomCategories());
-
-function loadHiddenCategories(): { expense: string[]; income: string[] } {
+function saveList(key: string, list: string[]): void {
   try {
-    const parsed = JSON.parse(localStorage.getItem('sw_hidden_categories') || '{}');
-    return {
-      expense: Array.isArray(parsed.expense) ? parsed.expense : [],
-      income: Array.isArray(parsed.income) ? parsed.income : [],
-    };
-  } catch {
-    return { expense: [], income: [] };
-  }
-}
-
-let _hiddenCategories = $state<{ expense: string[]; income: string[] }>(loadHiddenCategories());
-
-export function getCustomCategories(type: string): string[] {
-  return type === 'income' ? _customCategories.income : _customCategories.expense;
-}
-
-export function getHiddenCategories(type: string): string[] {
-  return type === 'income' ? _hiddenCategories.income : _hiddenCategories.expense;
-}
-
-export function hideCategory(type: string, name: string): void {
-  const key = type === 'income' ? 'income' : 'expense';
-  if (_hiddenCategories[key].includes(name)) return;
-  _hiddenCategories = { ..._hiddenCategories, [key]: [..._hiddenCategories[key], name] };
-  try {
-    localStorage.setItem('sw_hidden_categories', JSON.stringify(_hiddenCategories));
+    localStorage.setItem(key, JSON.stringify({ expense: list }));
   } catch (e) {
-    console.warn('Could not save hidden categories to localStorage:', e);
+    console.warn(`Could not save ${key} to localStorage:`, e);
   }
 }
 
-export function unhideCategory(type: string, name: string): void {
-  const key = type === 'income' ? 'income' : 'expense';
-  _hiddenCategories = { ..._hiddenCategories, [key]: _hiddenCategories[key].filter(c => c !== name) };
-  try {
-    localStorage.setItem('sw_hidden_categories', JSON.stringify(_hiddenCategories));
-  } catch (e) {
-    console.warn('Could not save hidden categories to localStorage:', e);
-  }
+let _customCategories = $state<string[]>(loadList('sw_custom_categories'));
+let _hiddenCategories = $state<string[]>(loadList('sw_hidden_categories'));
+
+export function getCustomCategories(): string[] {
+  return _customCategories;
 }
 
-export function getAllCategories(type: string): string[] {
-  const defaults = type === 'income' ? defaultIncomeCategories : defaultExpenseCategories;
-  const hidden = getHiddenCategories(type);
-  const visibleDefaults = defaults.filter(c => !hidden.includes(c));
-  return [...visibleDefaults, ...getCustomCategories(type)];
+export function getHiddenCategories(): string[] {
+  return _hiddenCategories;
 }
 
-export function addCustomCategory(type: string, name: string): string {
+export function hideCategory(name: string): void {
+  if (_hiddenCategories.includes(name)) return;
+  _hiddenCategories = [..._hiddenCategories, name];
+  saveList('sw_hidden_categories', _hiddenCategories);
+}
+
+export function unhideCategory(name: string): void {
+  _hiddenCategories = _hiddenCategories.filter(c => c !== name);
+  saveList('sw_hidden_categories', _hiddenCategories);
+}
+
+export function getAllCategories(): string[] {
+  const visibleDefaults = defaultExpenseCategories.filter(c => !_hiddenCategories.includes(c));
+  return [...visibleDefaults, ..._customCategories];
+}
+
+export function addCustomCategory(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) return '';
-  const existing = getAllCategories(type);
-  const match = existing.find(c => c.toLowerCase() === trimmed.toLowerCase());
+  const match = getAllCategories().find(c => c.toLowerCase() === trimmed.toLowerCase());
   if (match) return match;
-  const key = type === 'income' ? 'income' : 'expense';
-  _customCategories = { ..._customCategories, [key]: [..._customCategories[key], trimmed] };
-  try {
-    localStorage.setItem('sw_custom_categories', JSON.stringify(_customCategories));
-  } catch (e) {
-    console.warn('Could not save custom categories to localStorage:', e);
-  }
+  _customCategories = [..._customCategories, trimmed];
+  saveList('sw_custom_categories', _customCategories);
   return trimmed;
 }
 
-export function removeCustomCategory(type: string, name: string): void {
-  const key = type === 'income' ? 'income' : 'expense';
-  _customCategories = { ..._customCategories, [key]: _customCategories[key].filter(c => c !== name) };
-  try {
-    localStorage.setItem('sw_custom_categories', JSON.stringify(_customCategories));
-  } catch (e) {
-    console.warn('Could not save custom categories to localStorage:', e);
-  }
+export function removeCustomCategory(name: string): void {
+  _customCategories = _customCategories.filter(c => c !== name);
+  saveList('sw_custom_categories', _customCategories);
 }
 
 let _currentView = $state<string>('landing');
@@ -234,8 +202,6 @@ export function setCurrentFilter(v: string) { _currentFilter = v; }
 export function getExpenseTrendRange() { return _expenseTrendRange; }
 export function setExpenseTrendRange(v: string) { _expenseTrendRange = v; }
 
-export function getIncomeTrendRange() { return _incomeTrendRange; }
-export function setIncomeTrendRange(v: string) { _incomeTrendRange = v; }
 
 export function getBudgetGoals() { return _budgetGoals; }
 export function setBudgetGoals(v: Record<string, number>) {
@@ -401,11 +367,11 @@ export function stopPolling() {
 }
 
 // The authenticated app lives under /dashboard/<view>; "/" is the public
-// landing page and "/login" the auth screen. The "expense" and "income" views
-// carry an optional third segment selecting their display mode:
+// landing page and "/login" the auth screen. The "expense" view
+// carries an optional third segment selecting their display mode:
 // /dashboard/expense (overview, default) or /dashboard/expense/list.
-// Pre-/dashboard links (/expense, /income/list, ...) are rewritten in place.
-const APP_VIEWS = ['expense', 'income', 'account', 'ai', 'summaries', 'spaces'];
+// Pre-/dashboard links (/expense, /expense/list, ...) are rewritten in place.
+const APP_VIEWS = ['expense', 'account', 'ai', 'summaries', 'spaces'];
 
 type ParsedRoute = { view: string; mode: 'overview' | 'list'; path: string };
 
@@ -413,10 +379,10 @@ export function isAppView(view: string): boolean {
   return APP_VIEWS.includes(view);
 }
 
-/** Canonical URL for an app view, e.g. dashboardPath('income', 'list') → /dashboard/income/list. */
+/** Canonical URL for an app view, e.g. dashboardPath('expense', 'list') → /dashboard/expense/list. */
 export function dashboardPath(view: string = 'expense', mode: 'overview' | 'list' = 'overview'): string {
   const v = isAppView(view) ? view : 'expense';
-  const hasModes = v === 'expense' || v === 'income';
+  const hasModes = v === 'expense';
   return `/dashboard/${v}${hasModes && mode === 'list' ? '/list' : ''}`;
 }
 
@@ -432,7 +398,7 @@ export function parsePath(path: string): ParsedRoute {
   if (!appSegments) return { view: 'landing', mode: 'overview', path: '/' };
 
   const view = isAppView(appSegments[0]) ? appSegments[0] : 'expense';
-  const mode = (view === 'expense' || view === 'income') && appSegments[1] === 'list' ? 'list' : 'overview';
+  const mode = view === 'expense' && appSegments[1] === 'list' ? 'list' : 'overview';
   return { view, mode, path: dashboardPath(view, mode) };
 }
 

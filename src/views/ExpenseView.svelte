@@ -104,7 +104,7 @@
     <ModeDropdown {mode} overviewLabel={t('expense.modeOverview')} listLabel={t('expense.modeList')} ariaLabel={t('expense.viewMode')} onselect={selectMode} />
 
     {#if mode === 'list'}
-      <ListFiltersDropdown bind:filters type="expense" items={expenseItems} searchPlaceholder={t('expense.searchPlaceholder')} idPrefix="expense" />
+      <ListFiltersDropdown bind:filters items={expenseItems} searchPlaceholder={t('expense.searchPlaceholder')} idPrefix="expense" />
     {/if}
   </div>
 
@@ -126,7 +126,7 @@
 
     <BudgetOverview />
 
-    <RecurringUpcoming type="expense" />
+    <RecurringUpcoming />
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <PieChart {categoryData} total={categoryTotal} currency={getCurrentCurrency()} />
@@ -153,7 +153,6 @@
           {#each recentExpenses as item (item.id)}
             <ExpenseItem {item}
               options={{
-                showTypeBadge: false,
                 useTypeIcon: true,
                 iconBgClass: 'bg-rose-100',
                 iconColorClass: 'text-rose-600',
@@ -175,7 +174,6 @@
           {#each displayedItems as item (item.id)}
             <ExpenseItem {item}
               options={{
-                showTypeBadge: false,
                 useTypeIcon: true,
                 iconBgClass: 'bg-rose-100',
                 iconColorClass: 'text-rose-600',

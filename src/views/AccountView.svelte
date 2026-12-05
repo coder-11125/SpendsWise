@@ -4,13 +4,13 @@
   import { getCurrencySymbol, formatMoney } from '../lib/currency.js';
   import { t, getLocale } from '../lib/i18n.svelte.js';
   import { changePassword, deleteAllExpenses, deleteAccount, getProfile, deleteSpace, logout, uploadBulkExpenses, loadExpenses } from '../lib/api.js';
-  import { calculateSummary } from '../lib/calculations.svelte.js';
-  import { defaultExpenseCategories, defaultIncomeCategories } from '../lib/constants.js';
-  import type { Profile, Expense, Summary } from '../types.js';
+  import { calculateExpenseSummary } from '../lib/calculations.svelte.js';
+  import { defaultExpenseCategories } from '../lib/constants.js';
+  import type { Profile, Expense, ExpenseSummary } from '../types.js';
   import LanguageSelect from '../components/LanguageSelect.svelte';
 
   let profile = $state<Profile | null>(null);
-  let stats = $state<Summary & { incomeCount: number; expenseCount: number }>({ income: 0, expenses: 0, balance: 0, expenseCount: 0, incomeCount: 0 });
+  let stats = $state<ExpenseSummary>({ total: 0, count: 0, average: 0 });
   let isDark = $state<boolean>(document.documentElement.classList.contains('dark'));
   let currentPassword = $state<string>('');
   let newPassword = $state<string>('');
@@ -38,10 +38,7 @@
   async function refreshStats() {
     const expense = getExpense();
     const currency = getCurrentCurrency();
-    const s = await calculateSummary(expense, currency);
-    const incomeCount = expense.filter(i => i.type === 'income').length;
-    const expenseCount = expense.filter(i => i.type === 'expense').length;
-    stats = { ...s, incomeCount, expenseCount };
+    stats = await calculateExpenseSummary(expense, currency);
   }
 
   $effect(() => {
@@ -91,8 +88,8 @@
     if (expenses.length === 0) return;
     const inSpace = !!getCurrentSpaceId();
     const headers = inSpace
-      ? ['type', 'amount', 'category', 'date', 'name', 'contributor', 'note', 'currency']
-      : ['type', 'amount', 'category', 'date', 'name', 'familyMember', 'note', 'currency'];
+      ? ['amount', 'category', 'date', 'name', 'contributor', 'note', 'currency']
+      : ['amount', 'category', 'date', 'name', 'familyMember', 'note', 'currency'];
     const rows = expenses.map(e => headers.map(h => {
       const key = h === 'contributor' ? 'authorNickname' : h;
       const val = (e as Record<string, any>)[key] || '';
@@ -172,14 +169,14 @@
     setBudgetGoals(goals);
   }
 
-  async function handleDeleteCategory(type: string, name: string) {
+  async function handleDeleteCategory(name: string) {
     if (!await confirmDialog(t('account.deleteCategoryConfirm', { name }))) return;
-    removeCustomCategory(type, name);
+    removeCustomCategory(name);
   }
 
-  function toggleHiddenCategory(type: string, name: string, hidden: boolean) {
-    if (hidden) unhideCategory(type, name);
-    else hideCategory(type, name);
+  function toggleHiddenCategory(name: string, hidden: boolean) {
+    if (hidden) unhideCategory(name);
+    else hideCategory(name);
   }
 
   async function handleDeleteHub(spaceId: string, name: string) {
@@ -229,10 +226,8 @@
 
   let ownedSpaces = $derived(getSpaces().filter(s => s.members.find(m => m.userId === getUserId())?.role === 'owner'));
   let goals = $derived(Object.entries(getBudgetGoals()));
-  let customExpenseCategories = $derived(getCustomCategories('expense'));
-  let customIncomeCategories = $derived(getCustomCategories('income'));
-  let hiddenExpenseCategories = $derived(getHiddenCategories('expense'));
-  let hiddenIncomeCategories = $derived(getHiddenCategories('income'));
+  let customExpenseCategories = $derived(getCustomCategories());
+  let hiddenExpenseCategories = $derived(getHiddenCategories());
 </script>
 
 <div class="w-full space-y-4">
@@ -272,22 +267,14 @@
 
   <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
     <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4">{t('account.stats')}</h3>
-    <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-4">
-      <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-        <p class="text-xs text-slate-500 dark:text-slate-400">{t('account.totalIncome')}</p>
-        <p class="text-lg font-bold text-emerald-600">{formatMoney(stats.income, getCurrentCurrency())}</p>
-      </div>
+    <div class="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-4">
       <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
         <p class="text-xs text-slate-500 dark:text-slate-400">{t('account.totalExpenses')}</p>
-        <p class="text-lg font-bold text-rose-600">{formatMoney(stats.expenses, getCurrentCurrency())}</p>
-      </div>
-      <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-        <p class="text-xs text-slate-500 dark:text-slate-400">{t('account.netBalance')}</p>
-        <p class="text-lg font-bold {stats.balance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">{formatMoney(stats.balance, getCurrentCurrency())}</p>
+        <p class="text-lg font-bold text-rose-600">{formatMoney(stats.total, getCurrentCurrency())}</p>
       </div>
       <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
         <p class="text-xs text-slate-500 dark:text-slate-400">{t('account.transactions')}</p>
-        <p class="text-lg font-bold text-slate-800 dark:text-slate-100">{stats.incomeCount + stats.expenseCount}</p>
+        <p class="text-lg font-bold text-slate-800 dark:text-slate-100">{stats.count}</p>
       </div>
     </div>
   </div>
@@ -384,7 +371,7 @@
 
   <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6">
     <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-4">{t('account.manageCategories')}</h3>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 gap-6">
       <div class="space-y-4">
         <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{t('type.expense')}</p>
         <div>
@@ -394,7 +381,7 @@
               {@const hidden = hiddenExpenseCategories.includes(cat)}
               <li class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
                 <span class="font-medium {hidden ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-100'}">{cat}</span>
-                <button aria-label={hidden ? t('account.showCategory') : t('account.hideCategory')} onclick={() => toggleHiddenCategory('expense', cat, hidden)} class="text-slate-500 hover:text-blue-600 transition-colors">
+                <button aria-label={hidden ? t('account.showCategory') : t('account.hideCategory')} onclick={() => toggleHiddenCategory(cat, hidden)} class="text-slate-500 hover:text-blue-600 transition-colors">
                   <i class="ph {hidden ? 'ph-eye-slash' : 'ph-eye'} text-sm"></i>
                 </button>
               </li>
@@ -410,41 +397,7 @@
               {#each customExpenseCategories as cat}
                 <li class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
                   <span class="font-medium text-slate-800 dark:text-slate-100">{cat}</span>
-                  <button aria-label={t('account.deleteCategory')} onclick={() => handleDeleteCategory('expense', cat)} class="text-rose-500 hover:text-rose-700 transition-colors">
-                    <i class="ph ph-trash text-sm"></i>
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        </div>
-      </div>
-      <div class="space-y-4">
-        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{t('type.income')}</p>
-        <div>
-          <p class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-2">{t('account.builtIn')}</p>
-          <ul class="space-y-2">
-            {#each defaultIncomeCategories as cat}
-              {@const hidden = hiddenIncomeCategories.includes(cat)}
-              <li class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-                <span class="font-medium {hidden ? 'text-slate-400 dark:text-slate-500 line-through' : 'text-slate-800 dark:text-slate-100'}">{cat}</span>
-                <button aria-label={hidden ? t('account.showCategory') : t('account.hideCategory')} onclick={() => toggleHiddenCategory('income', cat, hidden)} class="text-slate-500 hover:text-blue-600 transition-colors">
-                  <i class="ph {hidden ? 'ph-eye-slash' : 'ph-eye'} text-sm"></i>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-wide text-slate-400 dark:text-slate-500 mb-2">{t('account.custom')}</p>
-          {#if customIncomeCategories.length === 0}
-            <p class="text-sm text-slate-400 dark:text-slate-500">{t('account.none')}</p>
-          {:else}
-            <ul class="space-y-2">
-              {#each customIncomeCategories as cat}
-                <li class="flex items-center justify-between py-2 px-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-                  <span class="font-medium text-slate-800 dark:text-slate-100">{cat}</span>
-                  <button aria-label={t('account.deleteCategory')} onclick={() => handleDeleteCategory('income', cat)} class="text-rose-500 hover:text-rose-700 transition-colors">
+                  <button aria-label={t('account.deleteCategory')} onclick={() => handleDeleteCategory(cat)} class="text-rose-500 hover:text-rose-700 transition-colors">
                     <i class="ph ph-trash text-sm"></i>
                   </button>
                 </li>

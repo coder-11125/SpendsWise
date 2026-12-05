@@ -181,19 +181,18 @@ const CHAT_TOOLS: Groq.Chat.Completions.ChatCompletionTool[] = [
     type: "function",
     function: {
       name: "add_transaction",
-      description: "Add a new income or expense transaction for the user.",
+      description: "Add a new expense for the user.",
       parameters: {
         type: "object",
         properties: {
-          type: { type: "string", enum: ["income", "expense"] },
           amount: { type: "number", description: "Positive amount" },
-          category: { type: "string", description: "e.g. Food & Dining, Salary, Transportation" },
+          category: { type: "string", description: "e.g. Food & Dining, Transportation" },
           date: { type: "string", description: "YYYY-MM-DD; defaults to today if omitted" },
           name: { type: "string", description: "Optional short title/label for the transaction" },
           note: { type: "string", description: "Optional merchant/description" },
           currency: { type: "string", description: "3-letter code; defaults to USD" },
         },
-        required: ["type", "amount", "category"],
+        required: ["amount", "category"],
       },
     },
   },
@@ -206,7 +205,6 @@ const CHAT_TOOLS: Groq.Chat.Completions.ChatCompletionTool[] = [
         type: "object",
         properties: {
           id: { type: "string" },
-          type: { type: "string", enum: ["income", "expense"] },
           amount: { type: "number" },
           category: { type: "string" },
           date: { type: "string", description: "YYYY-MM-DD" },
@@ -250,9 +248,6 @@ async function executeChatTool(
   ctx: ChatDataContext
 ): Promise<Record<string, any>> {
   if (name === "add_transaction") {
-    if (typeof args.type !== "string" || !["income", "expense"].includes(args.type)) {
-      return { error: "type must be 'income' or 'expense'" };
-    }
     if (typeof args.amount !== "number" || !(args.amount > 0) || args.amount > 1e12) {
       return { error: "amount must be a positive number" };
     }
@@ -262,7 +257,6 @@ async function executeChatTool(
     const date = args.date && !isNaN(Date.parse(args.date)) ? new Date(args.date) : new Date();
     const expense = await ctx.model.create({
       ...ctx.ownerFields,
-      type: args.type,
       amount: args.amount,
       category: args.category.trim().slice(0, 64),
       date,
@@ -279,10 +273,6 @@ async function executeChatTool(
       return { error: "invalid or missing id" };
     }
     const updates: Record<string, any> = {};
-    if (args.type !== undefined) {
-      if (!["income", "expense"].includes(args.type)) return { error: "type must be 'income' or 'expense'" };
-      updates.type = args.type;
-    }
     if (args.amount !== undefined) {
       if (typeof args.amount !== "number" || !(args.amount > 0) || args.amount > 1e12) {
         return { error: "amount must be a positive number" };
@@ -396,8 +386,7 @@ router.post(
       const { ctx, contextName, memberNames } = resolved;
 
       const expenses = await ctx.model.find(ctx.scopeFilter).sort({ date: -1 }).limit(200).lean();
-      const totalIncome = expenses.filter((e) => e.type === "income").reduce((s, e) => s + e.amount, 0);
-      const totalExpense = expenses.filter((e) => e.type === "expense").reduce((s, e) => s + e.amount, 0);
+      const totalExpense = expenses.reduce((s, e) => s + e.amount, 0);
 
       const lines = expenses.map((e) => {
         const d = new Date(e.date).toISOString().substring(0, 10);
@@ -408,7 +397,7 @@ router.post(
           : e.authorUserId
             ? ` (by ${memberNames[String(e.authorUserId)] ?? "a Hub member"})`
             : "";
-        return `[${e._id}] ${d} | ${e.type} | ${e.currency} ${e.amount} | ${e.category}${name}${note}${member}`;
+        return `[${e._id}] ${d} | ${e.currency} ${e.amount} | ${e.category}${name}${note}${member}`;
       });
 
       const today = new Date().toISOString().substring(0, 10);
@@ -421,7 +410,7 @@ router.post(
       const systemPrompt = `You are a personal finance assistant for SpendsWise.
 Today: ${today}
 Context: ${contextName}
-Total Income: ${totalIncome} | Total Expenses: ${totalExpense} | Balance: ${totalIncome - totalExpense}
+Total Expenses: ${totalExpense}
 
 Transaction history (newest first, id in brackets):
 ${lines.length ? lines.join("\n") : "No transactions yet."}

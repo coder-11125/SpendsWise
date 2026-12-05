@@ -39,7 +39,7 @@ Health check: `GET http://localhost:4000/health`
 - Shared types live in `src/types.ts` (Expense, Recurrence, Profile, Space, SpaceMember, CurrencyRates, Summary, CategoryData, TrendData, etc.).
 - The backend lives in `server/src/` and compiles to `server/dist/`. On Vercel, `api/index.ts` is the serverless entry (re-exports the Express app); `server/src/index.ts` is the local dev entry.
 - Vite dev server proxies `/api` → `localhost:4000` automatically.
-- URL layout: `/` is the public landing page (`LandingView`), `/login` the auth screen, and the authenticated app lives under `/dashboard/<view>` (e.g. `/dashboard/expense`, `/dashboard/income/list`). Signed-out visits to `/dashboard/*` go to `/login`; signed-in visits to `/login` go to `/dashboard/expense`; the landing page is shown to everyone. Legacy pre-`/dashboard` links (`/expense`, `/income/list`, ...) are rewritten in place. Build app URLs with `dashboardPath(view, mode?)` from `state.svelte.ts` — never hardcode `/expense`-style paths.
+- URL layout: `/` is the public landing page (`LandingView`), `/login` the auth screen, and the authenticated app lives under `/dashboard/<view>` (e.g. `/dashboard/expense`, `/dashboard/expense/list`). Signed-out visits to `/dashboard/*` go to `/login`; signed-in visits to `/login` go to `/dashboard/expense`; the landing page is shown to everyone. Legacy pre-`/dashboard` links (`/expense`, `/expense/list`, ...) are rewritten in place. Build app URLs with `dashboardPath(view, mode?)` from `state.svelte.ts` — never hardcode `/expense`-style paths.
 
 ### Frontend architecture
 ```
@@ -53,9 +53,9 @@ src/
 │   ├── state.svelte.ts         # Reactive state (runes-based getters/setters), incl. active Space context
 │   ├── api.ts                  # API wrapper + all endpoint functions (context-aware for Spaces)
 │   ├── currency.ts             # Currency formatting/conversion + live rate fetching
-│   ├── calculations.svelte.ts  # Async summary calculations (income, expense, category — `calculateExpenseByCategory` takes an optional `'income'` type — and member breakdown)
-│   ├── utils.ts                # Date helpers, trend data (`calculateExpenseTrendData` takes an optional `'income'` type)
-│   ├── listFilters.ts          # Pure list search/sort/filter logic (`applyListFilters`, `countActiveFilters`) shared by ExpenseView and IncomeView list modes
+│   ├── calculations.svelte.ts  # Async summary calculations (expense, category and member breakdown)
+│   ├── utils.ts                # Date helpers, trend data
+│   ├── listFilters.ts          # Pure list search/sort/filter logic (`applyListFilters`, `countActiveFilters`) used by ExpenseView's list mode
 │   ├── charts.ts               # Canvas pie chart + trend chart renderers
 │   └── constants.ts            # Static data (currencies, colors, categoryIcons)
 ├── components/
@@ -67,22 +67,21 @@ src/
 │   ├── CurrencyModal.svelte    # Currency selector with live rates
 │   ├── DeleteAllModal.svelte   # Confirm delete-all-transactions
 │   ├── EditModal.svelte        # Edit expense modal (flatpickr + recurrence toggle)
-│   ├── ExpenseItem.svelte      # Single expense/income row (contributor pill, recurrence badge, currency conversion)
+│   ├── ExpenseItem.svelte      # Single expense row (contributor pill, recurrence badge, currency conversion)
 │   ├── Header.svelte           # Top bar — "Add Entry" button (desktop only, opens Quick Add), Personal/Hub switcher, notifications (Hub invites + an unseen weekly summary, with a combined badge), currency switcher (no hamburger). On phones both dropdowns render full-width under the header; they close on view change
 │   ├── ImportModal.svelte      # Import result feedback modal
-│   ├── ListFiltersDropdown.svelte # Consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only) with flatpickr date inputs — `bind:filters`, used in list mode by ExpenseView and IncomeView
+│   ├── ListFiltersDropdown.svelte # Consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only) with flatpickr date inputs — `bind:filters`, used in list mode by ExpenseView
 │   ├── LoadingSpinner.svelte   # Loading indicator
 │   ├── MemberBreakdown.svelte  # Per-Hub-member contribution chart (category-breakdown pattern)
-│   ├── MobileQuickAdd.svelte   # Quick-add modal, incl. Space selector, recurrence toggle, CSV import, for either income or expense — opened from the mobile bottom nav's center button or, on desktop, the Header's "Add Entry" button (via an `open-quick-add` window event App.svelte listens for)
-│   ├── ModeDropdown.svelte     # Overview / List mode switcher dropdown shared by ExpenseView and IncomeView
-│   ├── PieChart.svelte         # Category pie chart (`variant` prop: 'expense' | 'income' picks the title/empty text)
-│   ├── RecurringUpcoming.svelte # Active/paused recurring transactions, filtered by a `type` ('income' | 'expense') prop — used on ExpenseView (expense) and IncomeView (income)
-│   ├── Sidebar.svelte          # Left navigation (desktop only) — Expense, Income, Spaces, Summaries, AI
+│   ├── MobileQuickAdd.svelte   # Quick-add modal, incl. Space selector, recurrence toggle, CSV import, for expenses — opened from the mobile bottom nav's center button or, on desktop, the Header's "Add Entry" button (via an `open-quick-add` window event App.svelte listens for)
+│   ├── ModeDropdown.svelte     # Overview / List mode switcher dropdown used by ExpenseView
+│   ├── PieChart.svelte         # Category pie chart
+│   ├── RecurringUpcoming.svelte # Active/paused recurring expenses — used on ExpenseView
+│   ├── Sidebar.svelte          # Left navigation (desktop only) — Expense, Spaces, Summaries, AI
 │   ├── TopCategories.svelte    # Top expense categories list
-│   └── TrendChart.svelte       # Trend line chart (`variant` prop: 'expense' | 'income')
+│   └── TrendChart.svelte       # Trend line chart
 └── views/
-    ├── ExpenseView.svelte      # Expense home — top row holds a mode dropdown (Overview/List) and, in List mode, a single consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only). Overview shows summary cards, budget, recurring, charts, member breakdown, recent-10; List shows only the filter dropdown and the matching expense entries. Adding a transaction happens via the Header's "Add Entry" button (desktop) or the bottom nav's Quick Add (mobile), not on this page. Income never appears or is addable here
-    ├── IncomeView.svelte       # Income home, mirroring ExpenseView — top row holds a mode dropdown (Overview/All Incomes) and, in All Incomes mode, the shared Filters dropdown. Overview shows summary cards, recurring income, income pie/top-categories, income trend, member breakdown, recent-10; All Incomes shows only the filter dropdown and the matching income entries. Adding income happens via Quick Add, not on this page
+    ├── ExpenseView.svelte      # Expense home — top row holds a mode dropdown (Overview/List) and, in List mode, a single consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only). Overview shows summary cards, budget, recurring, charts, member breakdown, recent-10; List shows only the filter dropdown and the matching expense entries. Adding a transaction happens via the Header's "Add Entry" button (desktop) or the bottom nav's Quick Add (mobile), not on this page.
     ├── SpacesView.svelte       # Manage Hubs — create, rename, delete, invite, rename/remove members
     ├── SummariesView.svelte    # Weekly AI-narrated summaries
     ├── LandingView.svelte      # Public marketing page at `/` — nav with in-page section links, hero with real desktop + phone screenshots, How it works (3 steps), three alternating feature spotlights (Hubs, AI, weekly summaries), essentials grid, Security & data strip, FAQ accordion, closing CTA, multi-column footer. Shows "Open dashboard" instead of sign-in buttons when signed in. Lazy-loaded; has its own scroll container because `body` is `overflow-hidden`. All copy is in the `landing.*` i18n keys — keep claims accurate to what the app actually does
@@ -137,7 +136,6 @@ server/src/
 ```
 {
   userId: ObjectId (ref: User, indexed),
-  type: "income" | "expense",
   amount: Number (0–1e12),
   category: String,
   currency: String (default "USD"),
@@ -209,7 +207,7 @@ Same shape as `Expense`, but `authorUserId` (the contributing member) in place o
   aiGenerated: Boolean,      // false = fallback; the AI is retried after AI_RETRY_COOLDOWN_MS (6h)
   converted: Boolean,        // false = some amounts left unconverted (no live rates)
   sourceFingerprint: String, // the week's + previous week's entries (count/sum/latest updatedAt), conversion flag, member names
-  stats: { totalIncome, totalExpense, net, transactionCount, byCategory, byMember (Hubs), previousWeekExpense },
+  stats: { totalExpense, transactionCount, byCategory, byMember (Hubs), previousWeekExpense },
   timestamps: true
 }
 ```
@@ -229,9 +227,9 @@ Key state:
 - `_pendingInvites` — Hubs where the user has a pending invite, shown in the Header Notifications dropdown and refreshed through Pusher user-channel events
 - `_latestSummary` — newest weekly summary across the personal ledger and every Hub (`LatestSummary`: summary + spaceId + ledgerName), fetched after login once spaces and timezone are synced (`refreshLatestSummary()` in `api.ts`, which also generates new ones); it appears in Header Notifications until seen; View summary switches to that ledger first. `hasUnseenSummary()` / `markSummarySeen()` track the last seen week per account in `localStorage` (`sw_seen_summary_week:<email>`); opening Summaries marks it seen
 - `_aiChatHistory` — AI conversation messages (in-memory only)
-- `_currentView` — current route view (landing | login | expense | income | spaces | summaries | account | ai)
-- `_viewMode` — sub-mode of the Expense and Income views (overview | list), driven by the URL's mode segment (`/dashboard/expense` vs `/dashboard/expense/list`, `/dashboard/income` vs `/dashboard/income/list`); read with `getViewMode()`
-- `_expenseTrendRange` / `_incomeTrendRange` — selected trend-chart range for each view
+- `_currentView` — current route view (landing | login | expense | spaces | summaries | account | ai)
+- `_viewMode` — sub-mode of the Expense view (overview | list), driven by the URL's mode segment (`/dashboard/expense` vs `/dashboard/expense/list`); read with `getViewMode()`
+- `_expenseTrendRange` — selected trend-chart range
 
 ### Auth & CSRF flow
 1. On mount, `App.svelte` calls `fetchCsrfToken()` → `GET /api/auth/csrf` → sets `sw_csrf` cookie + in-memory token.
@@ -285,19 +283,19 @@ Transaction deletion only updates local state after the server confirms success.
 | POST | `/api/ai/chat` | AI chat assistant (can add/edit/delete transactions via tool calls) |
 
 ### Features summary
-- **Transactions**: Add/edit/delete income and expense entries with category, date, currency, notes
+- **Transactions**: Add/edit/delete expense entries with category, date, currency, notes
 - **Spaces (Hubs)**: Share a ledger with other accounts. Each Hub is a separate MongoDB database (`useDb()`), invited by email with owner-approval-free accept/decline through Header Notifications, contributor nicknames shown on every row/export/chart, up to 3 Hubs app-wide. Deleting a Hub drops its database and transactions. Replaces the old free-text "family member" tag
 - **Recurring transactions**: Templates with daily/weekly/biweekly/monthly/yearly frequency, auto-generated by server scheduler, for both the personal ledger and every Hub
 - **Landing page**: `/` is a public, minimal marketing page (`LandingView`); the app itself starts at `/dashboard/expense`.
-- **Expense home**: `ExpenseView` is the app's home page. Its top row holds a mode dropdown (Overview/List); there is no add-expense form or button on the page itself — adding a transaction goes through the Header's "Add Entry" button on desktop or the bottom nav's Quick Add on mobile, both opening the same Quick Add modal. Overview shows summary cards, budget, recurring expenses, pie/trend charts, per-member breakdown, and a recent-10 glance list. List drops all of that down to just a single consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only) plus the matching expense entries. URL reflects the mode: `/dashboard/expense` (overview) vs `/dashboard/expense/list`. Income never appears here; it is viewed in IncomeView (an Overview/All Incomes page laid out like this one: summary cards, recurring income, charts, member breakdown, recent-10, and a filterable list at `/dashboard/income/list`) and, like expenses, added only via Quick Add (Header "Add Entry" on desktop, bottom nav on mobile)
+- **Expense home**: `ExpenseView` is the app's home page. Its top row holds a mode dropdown (Overview/List); there is no add-expense form or button on the page itself — adding a transaction goes through the Header's "Add Entry" button on desktop or the bottom nav's Quick Add on mobile, both opening the same Quick Add modal. Overview shows summary cards, budget, recurring expenses, pie/trend charts, per-member breakdown, and a recent-10 glance list. List drops all of that down to just a single consolidated Filters dropdown (search, sort, date/amount range, category, contributor, recurring-only) plus the matching expense entries. URL reflects the mode: `/dashboard/expense` (overview) vs `/dashboard/expense/list`.
 - **AI assistant**: Chat with your financial data (can act on it via tool calls)
-- **Weekly summaries**: Cached, AI-narrated recap of income/expenses/net/top categories per week, for the personal ledger and each Hub (with a per-member breakdown). The last 12 completed weeks are backfilled and kept fresh as entries change, totals are converted to the display currency, and the Summaries view follows the active ledger. A new one is surfaced in Header Notifications after login; on mobile, Summaries is reached from that notification or the Account page link
+- **Weekly summaries**: Cached, AI-narrated recap of expenses/top categories per week, for the personal ledger and each Hub (with a per-member breakdown). The last 12 completed weeks are backfilled and kept fresh as entries change, totals are converted to the display currency, and the Summaries view follows the active ledger. A new one is surfaced in Header Notifications after login; on mobile, Summaries is reached from that notification or the Account page link
 - **Budget goals**: Per-category spending targets with progress tracking
 - **Multi-currency**: Live exchange rates, per-transaction currency, unified display currency
 - **Import/Export**: CSV import (via MobileQuickAdd — opened from the mobile bottom nav or the Header's "Add Entry" button on desktop), CSV export in AccountView.
 - **Dark mode**: System-aware toggle with localStorage persistence
 - **Real-time sync**: Pusher WebSocket events (per-user and per-Hub channels) + 5-min polling fallback
-- **Mobile**: Responsive layout with bottom navigation bar (Expense, Income, + Quick Add, Account, AI) on mobile and sidebar on desktop (lg+). Bottom nav has a concave center cutout with a raised gradient Quick Add button. The AI button opens the AI chat panel as a modal. The hamburger menu is removed entirely — mobile uses the bottom nav exclusively. Header buttons are centered on mobile, right-aligned on desktop.
+- **Mobile**: Responsive layout with bottom navigation bar (Expense, + Quick Add, Account, AI) on mobile and sidebar on desktop (lg+). Bottom nav has a concave center cutout with a raised gradient Quick Add button. The AI button opens the AI chat panel as a modal. The hamburger menu is removed entirely — mobile uses the bottom nav exclusively. Header buttons are centered on mobile, right-aligned on desktop.
 
 ### CI/CD
 - GitHub Actions CI runs on push/PR to `main` (`.github/workflows/ci.yml`)

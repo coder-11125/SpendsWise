@@ -12,7 +12,7 @@ export interface ExpenseCrudOptions {
   // Fields stamped onto every newly created document (owner identity).
   stampOwner: (req: Request) => Record<string, unknown>;
   notify: (req: Request) => void;
-  // Extra optional fields (beyond type/amount/category/date/note/currency)
+  // Extra optional fields (beyond amount/category/date/note/currency)
   // this ledger's schema supports on create/update/bulk — e.g. "familyMember"
   // for the personal ledger, none for a Space ledger.
   extraFields?: string[];
@@ -88,11 +88,8 @@ export function createExpenseCrudRouter(options: ExpenseCrudOptions): Router {
   router.post(
     "/",
     asyncHandler(async (req, res) => {
-      const { type, amount, category, date, name = "", note = "", currency = "USD", recurrence } = req.body ?? {};
+      const { amount, category, date, name = "", note = "", currency = "USD", recurrence } = req.body ?? {};
 
-      if (!type || !["income", "expense"].includes(type)) {
-        return res.status(400).json({ error: "type must be 'income' or 'expense'" });
-      }
       if (typeof amount !== "number" || amount <= 0) {
         return res.status(400).json({ error: "amount must be a positive number" });
       }
@@ -105,7 +102,6 @@ export function createExpenseCrudRouter(options: ExpenseCrudOptions): Router {
 
       const doc: Record<string, any> = {
         ...stampOwner(req),
-        type,
         amount,
         category,
         date,
@@ -138,7 +134,7 @@ export function createExpenseCrudRouter(options: ExpenseCrudOptions): Router {
       if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
         return res.status(400).json({ error: "Invalid ID" });
       }
-      const allowed = ["type", "amount", "category", "date", "name", "note", "currency", ...extraFields];
+      const allowed = ["amount", "category", "date", "name", "note", "currency", ...extraFields];
       const updates: Record<string, unknown> = {};
       for (const key of allowed) {
         if (req.body?.[key] !== undefined) updates[key] = req.body[key];
@@ -212,9 +208,6 @@ export function createExpenseCrudRouter(options: ExpenseCrudOptions): Router {
 
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-        if (!row.type || !["income", "expense"].includes(row.type)) {
-          return res.status(400).json({ error: `Row ${i + 1}: type must be 'income' or 'expense'` });
-        }
         if (typeof row.amount !== "number" || row.amount <= 0) {
           return res.status(400).json({ error: `Row ${i + 1}: amount must be a positive number` });
         }
@@ -230,7 +223,6 @@ export function createExpenseCrudRouter(options: ExpenseCrudOptions): Router {
       const docs = rows.map((row: any) => {
         const doc: Record<string, any> = {
           ...stamp,
-          type: row.type,
           amount: row.amount,
           category: row.category,
           date: row.date,

@@ -22,9 +22,7 @@ const summarySchema = new Schema(
     timezone: { type: String, required: true },
     narrative: { type: String, required: true },
     stats: {
-      totalIncome: { type: Number, required: true },
       totalExpense: { type: Number, required: true },
-      net: { type: Number, required: true },
       transactionCount: { type: Number, required: true },
       byCategory: { type: [categoryBreakdownSchema], default: [] },
       previousWeekExpense: { type: Number, default: null },

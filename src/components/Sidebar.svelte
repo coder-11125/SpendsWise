@@ -10,7 +10,6 @@
 
   let navItems = $derived([
     { filter: 'expense', icon: 'ph-trend-down', label: t('nav.expense') },
-    { filter: 'income', icon: 'ph-trend-up', label: t('nav.income') },
     { filter: 'spaces', icon: 'ph-users-three', label: t('nav.spaces') },
     { filter: 'summaries', icon: 'ph-newspaper', label: t('nav.summaries') },
     { filter: 'ai', icon: 'ph-chat-circle-dots', label: t('nav.ai') },

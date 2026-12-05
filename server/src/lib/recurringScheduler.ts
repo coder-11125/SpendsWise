@@ -80,7 +80,6 @@ async function processRecurringForModel(
 
     await Model.create({
       ...extraCreateFields(template),
-      type: template.type,
       amount: template.amount,
       category: template.category,
       currency: template.currency,

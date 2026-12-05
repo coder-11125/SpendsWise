@@ -23,7 +23,7 @@ describe("parsePath", () => {
   });
 
   it("reads views and modes under /dashboard", () => {
-    expect(parsePath("/dashboard/income/list")).toEqual({ view: "income", mode: "list", path: "/dashboard/income/list" });
+    expect(parsePath("/dashboard/expense/list")).toEqual({ view: "expense", mode: "list", path: "/dashboard/expense/list" });
     expect(parsePath("/dashboard/spaces")).toEqual({ view: "spaces", mode: "overview", path: "/dashboard/spaces" });
   });
 
@@ -34,7 +34,7 @@ describe("parsePath", () => {
 
   it("rewrites legacy pre-/dashboard links", () => {
     expect(parsePath("/expense").path).toBe("/dashboard/expense");
-    expect(parsePath("/income/list").path).toBe("/dashboard/income/list");
+    expect(parsePath("/expense/list").path).toBe("/dashboard/expense/list");
     expect(parsePath("/account").path).toBe("/dashboard/account");
   });
 
@@ -50,7 +50,7 @@ describe("parsePath", () => {
 describe("dashboardPath", () => {
   it("builds canonical dashboard URLs", () => {
     expect(dashboardPath()).toBe("/dashboard/expense");
-    expect(dashboardPath("income", "list")).toBe("/dashboard/income/list");
+    expect(dashboardPath("expense", "list")).toBe("/dashboard/expense/list");
     expect(dashboardPath("summaries", "list")).toBe("/dashboard/summaries");
   });
 });
@@ -66,8 +66,8 @@ describe("navigate", () => {
     it("moves between dashboard views and modes", () => {
       navigate("/dashboard/expense/list");
       expect(current()).toEqual(["/dashboard/expense/list", "expense", "list"]);
-      navigate(dashboardPath("income"));
-      expect(current()).toEqual(["/dashboard/income", "income", "overview"]);
+      navigate(dashboardPath("spaces"));
+      expect(current()).toEqual(["/dashboard/spaces", "spaces", "overview"]);
     });
 
     it("still shows the landing page at /", () => {
@@ -89,7 +89,7 @@ describe("navigate", () => {
     });
 
     it("guards dashboard views behind /login", () => {
-      navigate("/dashboard/income");
+      navigate("/dashboard/expense");
       expect(current()).toEqual(["/login", "login", "overview"]);
     });
 
@@ -103,8 +103,8 @@ describe("navigate", () => {
 
 describe("initRouter", () => {
   it("canonicalizes a legacy URL on load", () => {
-    history.replaceState({}, "", "/income/list");
+    history.replaceState({}, "", "/expense/list");
     initRouter();
-    expect(current()).toEqual(["/dashboard/income/list", "income", "list"]);
+    expect(current()).toEqual(["/dashboard/expense/list", "expense", "list"]);
   });
 });

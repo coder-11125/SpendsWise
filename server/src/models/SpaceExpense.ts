@@ -17,7 +17,6 @@ const recurrenceSchema = new Schema(
 const spaceExpenseSchema = new Schema(
   {
     authorUserId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
-    type: { type: String, required: true, enum: ["income", "expense"] },
     amount: { type: Number, required: true, min: 0, max: 1e12 },
     category: { type: String, required: true, trim: true, maxlength: 64 },
     currency: { type: String, default: "USD", trim: true, maxlength: 8 },

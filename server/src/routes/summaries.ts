@@ -60,7 +60,6 @@ type WeekRange = ReturnType<typeof getWeekRange>;
 
 interface Tx {
   _id: unknown;
-  type: string;
   amount: number; // in the summary's display currency (see convertAll)
   rawAmount: number;
   currency: string;
@@ -72,12 +71,10 @@ interface Tx {
 }
 
 interface CategoryBreakdown { category: string; amount: number; count: number }
-interface MemberBreakdown { name: string; income: number; expense: number }
+interface MemberBreakdown { name: string; expense: number }
 interface WeekStats {
   transactions: Tx[];
-  totalIncome: number;
   totalExpense: number;
-  net: number;
   transactionCount: number;
   byCategory: CategoryBreakdown[];
   byMember: MemberBreakdown[];
@@ -123,7 +120,6 @@ async function resolveScope(userId: string, spaceId: unknown): Promise<Scope | {
 async function convertAll(raw: Array<Record<string, any>>, currency: string): Promise<{ txs: Tx[]; converted: boolean }> {
   const toTx = (t: Record<string, any>, amount: number): Tx => ({
     _id: t._id,
-    type: t.type,
     amount,
     rawAmount: t.amount,
     currency: String(t.currency || "USD").toUpperCase(),
@@ -157,13 +153,10 @@ function inWeek(t: Tx, week: WeekRange): boolean {
 }
 
 function computeStats(transactions: Tx[], memberNames: Record<string, string>): WeekStats {
-  const income = transactions.filter((t) => t.type === "income");
-  const expense = transactions.filter((t) => t.type === "expense");
-  const totalIncome = income.reduce((s, t) => s + t.amount, 0);
-  const totalExpense = expense.reduce((s, t) => s + t.amount, 0);
+  const totalExpense = transactions.reduce((s, t) => s + t.amount, 0);
 
   const byCategoryMap = new Map<string, CategoryBreakdown>();
-  for (const t of expense) {
+  for (const t of transactions) {
     const existing = byCategoryMap.get(t.category) ?? { category: t.category, amount: 0, count: 0 };
     existing.amount += t.amount;
     existing.count += 1;
@@ -175,18 +168,15 @@ function computeStats(transactions: Tx[], memberNames: Record<string, string>): 
   if (Object.keys(memberNames).length > 0) {
     for (const t of transactions) {
       const name = memberNames[String(t.authorUserId)] || "Former member";
-      const m = byMemberMap.get(name) ?? { name, income: 0, expense: 0 };
-      if (t.type === "income") m.income += t.amount;
-      else m.expense += t.amount;
+      const m = byMemberMap.get(name) ?? { name, expense: 0 };
+      m.expense += t.amount;
       byMemberMap.set(name, m);
     }
   }
 
   return {
     transactions,
-    totalIncome,
     totalExpense,
-    net: totalIncome - totalExpense,
     transactionCount: transactions.length,
     byCategory: [...byCategoryMap.values()].sort((a, b) => b.amount - a.amount),
     byMember: [...byMemberMap.values()].sort((a, b) => b.expense - a.expense),
@@ -222,13 +212,13 @@ function fallbackNarrative(stats: WeekStats, lang: string, currency: string): st
     return (
       `Esta semana gastaste ${m(stats.totalExpense)} en ${stats.transactionCount} transacción(es)` +
       (top ? `, siendo ${top.category} tu categoría más grande con ${m(top.amount)}` : "") +
-      `. Los ingresos fueron ${m(stats.totalIncome)}, con un neto de ${m(stats.net)}.`
+      `.`
     );
   }
   return (
     `This week you spent ${m(stats.totalExpense)} across ${stats.transactionCount} transaction(s)` +
     (top ? `, with ${top.category} as your largest category at ${m(top.amount)}` : "") +
-    `. Income was ${m(stats.totalIncome)}, leaving a net of ${m(stats.net)}.`
+    `.`
   );
 }
 
@@ -267,11 +257,11 @@ async function generateNarrative(
       .join("\n");
 
     const memberLines = stats.byMember
-      .map((mb) => `- ${mb.name}: spent ${mb.expense.toFixed(2)}, added income ${mb.income.toFixed(2)}`)
+      .map((mb) => `- ${mb.name}: spent ${mb.expense.toFixed(2)}`)
       .join("\n");
 
     const notesList = stats.transactions
-      .filter((t) => t.type === "expense" && t.note)
+      .filter((t) => t.note)
       .slice(0, 25)
       .map((t) => `- ${t.category} — "${t.note}": ${t.amount.toFixed(2)}`)
       .join("\n");
@@ -301,9 +291,7 @@ vs last week with the actual percentage, an unusually high-frequency category).$
 
 All amounts are in ${currency}.
 Week: ${week.startKey} to ${week.endKey}
-Total income: ${stats.totalIncome.toFixed(2)}
 Total expenses: ${stats.totalExpense.toFixed(2)}
-Net: ${stats.net.toFixed(2)}
 Transaction count: ${stats.transactionCount}
 
 Spending by category (highest first):
@@ -347,9 +335,7 @@ function toResponse(doc: Record<string, any>, legacy = false) {
     converted: legacy ? true : doc.converted,
     legacy,
     stats: {
-      totalIncome: doc.stats.totalIncome,
       totalExpense: doc.stats.totalExpense,
-      net: doc.stats.net,
       transactionCount: doc.stats.transactionCount,
       byCategory: doc.stats.byCategory ?? [],
       byMember: doc.stats.byMember ?? [],
@@ -380,7 +366,7 @@ router.get(
     const weeks = Array.from({ length: SUMMARY_WINDOW_WEEKS + 1 }, (_, i) => getWeekRange(timezone, i + 1));
     const raw = await scope.model
       .find({ ...scope.filter, date: { $gte: weeks[weeks.length - 1].startUtc, $lte: weeks[0].endUtc } })
-      .select("type amount currency category note date updatedAt authorUserId")
+      .select("amount currency category note date updatedAt authorUserId")
       .sort({ date: 1 })
       .lean();
     const { txs, converted } = await convertAll(raw as Array<Record<string, any>>, currency);
@@ -438,9 +424,7 @@ router.get(
               converted,
               sourceFingerprint,
               stats: {
-                totalIncome: stats.totalIncome,
                 totalExpense: stats.totalExpense,
-                net: stats.net,
                 transactionCount: stats.transactionCount,
                 byCategory: stats.byCategory,
                 byMember: stats.byMember,

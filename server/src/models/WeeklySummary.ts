@@ -12,7 +12,6 @@ const categoryBreakdownSchema = new Schema(
 const memberBreakdownSchema = new Schema(
   {
     name: { type: String, required: true },
-    income: { type: Number, required: true },
     expense: { type: Number, required: true },
   },
   { _id: false }
@@ -38,9 +37,7 @@ const weeklySummarySchema = new Schema(
     converted: { type: Boolean, required: true },
     sourceFingerprint: { type: String, required: true },
     stats: {
-      totalIncome: { type: Number, required: true },
       totalExpense: { type: Number, required: true },
-      net: { type: Number, required: true },
       transactionCount: { type: Number, required: true },
       byCategory: { type: [categoryBreakdownSchema], default: [] },
       byMember: { type: [memberBreakdownSchema], default: [] },

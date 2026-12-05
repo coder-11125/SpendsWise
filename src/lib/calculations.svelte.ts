@@ -1,32 +1,8 @@
 import { warmConversionRates, convertToDisplayCurrencySync } from './currency.js';
-import type { Expense, Summary, IncomeSummary, ExpenseSummary, CategoryData } from '../types.js';
-
-export async function calculateSummary(expense: Expense[], currency: string): Promise<Summary> {
-  await warmConversionRates(expense.map(item => item.currency), currency);
-  let income = 0;
-  let expenses = 0;
-  for (const item of expense) {
-    const converted = convertToDisplayCurrencySync(item.amount, item.currency, currency);
-    if (item.type === 'income') income += converted.amount;
-    else expenses += converted.amount;
-  }
-  return { income, expenses, balance: income - expenses };
-}
-
-export async function calculateIncomeSummary(expense: Expense[], currency: string): Promise<IncomeSummary> {
-  const incomeItems = expense.filter(t => t.type === 'income');
-  await warmConversionRates(incomeItems.map(item => item.currency), currency);
-  let total = 0;
-  for (const item of incomeItems) {
-    const converted = convertToDisplayCurrencySync(item.amount, item.currency, currency);
-    total += converted.amount;
-  }
-  const count = incomeItems.length;
-  return { total, count, average: count > 0 ? total / count : 0 };
-}
+import type { Expense, ExpenseSummary, CategoryData } from '../types.js';
 
 export async function calculateExpenseSummary(expense: Expense[], currency: string): Promise<ExpenseSummary> {
-  const expenseItems = expense.filter(t => t.type === 'expense');
+  const expenseItems = expense;
   await warmConversionRates(expenseItems.map(item => item.currency), currency);
   let total = 0;
   for (const item of expenseItems) {
@@ -37,8 +13,8 @@ export async function calculateExpenseSummary(expense: Expense[], currency: stri
   return { total, count, average: count > 0 ? total / count : 0 };
 }
 
-export async function calculateExpenseByCategory(expense: Expense[], currency: string, type: 'expense' | 'income' = 'expense'): Promise<{ data: CategoryData[]; total: number }> {
-  const expenseItems = expense.filter(t => t.type === type);
+export async function calculateExpenseByCategory(expense: Expense[], currency: string): Promise<{ data: CategoryData[]; total: number }> {
+  const expenseItems = expense;
   await warmConversionRates(expenseItems.map(item => item.currency), currency);
   const categoryTotals: Record<string, number> = {};
   for (const item of expenseItems) {
@@ -74,7 +50,6 @@ export async function getCurrentMonthExpenseByCategory(expense: Expense[], curre
   const year = now.getFullYear();
   const month = now.getMonth();
   const items = expense.filter(item => {
-    if (item.type !== 'expense') return false;
     const [y, m] = item.date.split('-').map(Number);
     return y === year && m - 1 === month;
   });

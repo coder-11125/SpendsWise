@@ -50,7 +50,6 @@ export function mapServerExpense(exp: any): Expense {
   }
   return {
     id: exp._id,
-    type: exp.type as 'income' | 'expense',
     amount: exp.amount,
     category: exp.category,
     date: (exp.date ?? '').substring(0, 10),
@@ -235,10 +234,10 @@ export async function showApp(email: string, userId?: string): Promise<void> {
   Promise.all([spacesReady, syncTimezone()]).then(refreshLatestSummary);
 }
 
-export async function saveTransaction({ type, amount, category, date, name = '', note = '', recurrence }: Partial<Expense>): Promise<Expense | null> {
-  if (!type || amount === undefined || Number.isNaN(amount) || !category || !date) return null;
+export async function saveTransaction({ amount, category, date, name = '', note = '', recurrence }: Partial<Expense>): Promise<Expense | null> {
+  if (amount === undefined || Number.isNaN(amount) || !category || !date) return null;
 
-  const body: Record<string, any> = { type, amount, category, date, name, note, currency: getCurrentCurrency() };
+  const body: Record<string, any> = { amount, category, date, name, note, currency: getCurrentCurrency() };
   if (recurrence) {
     body.recurrence = {
       frequency: recurrence.frequency,
@@ -267,7 +266,7 @@ export async function saveTransaction({ type, amount, category, date, name = '',
   }
 
   return {
-    id: String(Date.now()), type: type as 'income' | 'expense', amount, category, date, name, note,
+    id: String(Date.now()), amount, category, date, name, note,
     currency: getCurrentCurrency(),
     recurrence: recurrence ?? null,
   };
@@ -295,7 +294,6 @@ export async function deleteExpenseOnServer(id: string): Promise<boolean> {
 
 export async function updateExpenseOnServer(id: string, data: Partial<Expense>): Promise<Expense> {
   const body: Record<string, any> = {};
-  if (data.type !== undefined) body.type = data.type;
   if (data.amount !== undefined) body.amount = data.amount;
   if (data.category !== undefined) body.category = data.category;
   if (data.date !== undefined) body.date = data.date;

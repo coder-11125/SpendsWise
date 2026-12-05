@@ -49,7 +49,6 @@ function weekStart(weeksAgo: number): string {
 async function addExpense(userId: Types.ObjectId, weeksAgo: number, overrides: Record<string, unknown> = {}) {
   return ExpenseModel.create({
     userId,
-    type: "expense",
     amount: 42,
     category: "Food & Dining",
     currency: "USD",
@@ -113,7 +112,6 @@ describe("GET /api/summaries language", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.summaries[0].narrative).toMatch(/This week you spent \$42\.00/);
-    expect(res.body.summaries[0].narrative).toMatch(/Income was \$0\.00/);
   });
 
   it("asks reasoning models for low reasoning effort and room for the reply", async () => {
@@ -275,8 +273,8 @@ describe("GET /api/summaries for Hubs", () => {
     });
     const model = getSpaceExpenseModel(space._id.toString());
     const date = new Date(`${weekStart(1)}T12:00:00.000Z`);
-    await model.create({ authorUserId: owner._id, type: "expense", amount: 60, category: "Housing", date });
-    await model.create({ authorUserId: member._id, type: "expense", amount: 40, category: "Food & Dining", date });
+    await model.create({ authorUserId: owner._id, amount: 60, category: "Housing", date });
+    await model.create({ authorUserId: member._id, amount: 40, category: "Food & Dining", date });
     return { owner, member, spaceId: space._id.toString() };
   }
 
@@ -290,8 +288,8 @@ describe("GET /api/summaries for Hubs", () => {
     expect(res.body.summaries).toHaveLength(1);
     expect(res.body.summaries[0].stats.totalExpense).toBe(100);
     expect(res.body.summaries[0].stats.byMember).toEqual([
-      { name: "Sam", income: 0, expense: 60 },
-      { name: "Alex", income: 0, expense: 40 },
+      { name: "Sam", expense: 60 },
+      { name: "Alex", expense: 40 },
     ]);
     const prompt = createMock.mock.calls[0][0].messages[0].content as string;
     expect(prompt).toMatch(/shared household ledger \("Home"\)/);
@@ -337,7 +335,7 @@ describe("GET /api/summaries legacy history", () => {
       weekEndDate: weekStart(30),
       timezone: "UTC",
       narrative: "An old recap.",
-      stats: { totalIncome: 0, totalExpense: 5, net: -5, transactionCount: 1, byCategory: [] },
+      stats: { totalExpense: 5, transactionCount: 1, byCategory: [] },
     });
     await SummaryModel.create({
       userId: _id,
@@ -345,7 +343,7 @@ describe("GET /api/summaries legacy history", () => {
       weekEndDate: weekStart(1),
       timezone: "UTC",
       narrative: "Superseded recap.",
-      stats: { totalIncome: 0, totalExpense: 5, net: -5, transactionCount: 1, byCategory: [] },
+      stats: { totalExpense: 5, transactionCount: 1, byCategory: [] },
     });
 
     const res = await request(app).get("/api/summaries").set(as(token));

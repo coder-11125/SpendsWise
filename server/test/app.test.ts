@@ -109,7 +109,7 @@ describe("full app integration", () => {
       .post("/api/expenses")
       .set("X-Forwarded-For", ip())
       .set("Authorization", `Bearer ${token}`)
-      .send({ type: "expense", amount: 42, category: "Test", date: "2026-01-01", currency: "USD" });
+      .send({ amount: 42, category: "Test", date: "2026-01-01", currency: "USD" });
     expect(created.status).toBe(201);
     expect(created.body.userId).toBeDefined();
   });

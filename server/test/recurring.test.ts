@@ -30,7 +30,6 @@ function recurringTemplate(userId: string, overrides: Record<string, unknown> = 
   const due = dueDate();
   return {
     userId,
-    type: "expense" as const,
     amount: 10,
     category: "Recurring",
     currency: "USD",
@@ -117,7 +116,6 @@ describe("recurring transaction scheduler", () => {
 
     await spaceModel.create({
       authorUserId: user._id,
-      type: "expense",
       amount: 5,
       category: "Shared",
       currency: "USD",

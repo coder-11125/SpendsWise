@@ -45,7 +45,6 @@ describe("GET /api/cron/recurring", () => {
     const due = dueDate();
     await ExpenseModel.create({
       userId: user._id,
-      type: "expense",
       amount: 10,
       category: "Recurring",
       currency: "USD",
@@ -69,7 +68,6 @@ describe("GET /api/cron/recurring", () => {
     const due = dueDate();
     await ExpenseModel.create({
       userId: user._id,
-      type: "expense",
       amount: 7,
       category: "Rent",
       currency: "USD",

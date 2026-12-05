@@ -98,18 +98,10 @@
           {/if}
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-            <p class="text-xs text-slate-500 dark:text-slate-400">{t('summaries.income')}</p>
-            <p class="text-base font-bold text-emerald-600">{money(summary, summary.stats.totalIncome)}</p>
-          </div>
+        <div class="grid grid-cols-2 gap-3">
           <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
             <p class="text-xs text-slate-500 dark:text-slate-400">{t('summaries.expenses')}</p>
             <p class="text-base font-bold text-rose-600">{money(summary, summary.stats.totalExpense)}</p>
-          </div>
-          <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
-            <p class="text-xs text-slate-500 dark:text-slate-400">{t('summaries.net')}</p>
-            <p class="text-base font-bold {summary.stats.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">{money(summary, summary.stats.net)}</p>
           </div>
           <div class="p-3 bg-slate-50 dark:bg-slate-700 rounded-lg">
             <p class="text-xs text-slate-500 dark:text-slate-400">{t('summaries.transactions')}</p>
@@ -137,7 +129,6 @@
                   <span class="truncate text-slate-700 dark:text-slate-200">{member.name}</span>
                   <span class="flex items-center gap-3 tabular-nums">
                     <span class="text-rose-600">{money(summary, member.expense)}</span>
-                    {#if member.income > 0}<span class="text-emerald-600">+{money(summary, member.income)}</span>{/if}
                   </span>
                 </li>
               {/each}

@@ -6,13 +6,8 @@
   import { t, getLocale } from '../lib/i18n.svelte.js';
   import type { Expense } from '../types.js';
 
-  let { type = 'expense' }: { type?: 'income' | 'expense' } = $props();
-
   let recurring = $state<Expense[]>([]);
   let loading = $state(true);
-
-  let amountColorClass = $derived(type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
-  let amountPrefix = $derived(type === 'income' ? '+' : '');
 
   const frequencyLabels = $derived<Record<string, string>>({
     daily: t('freq.daily'),
@@ -32,7 +27,7 @@
 
   async function refresh() {
     loading = true;
-    recurring = (await loadRecurringExpenses()).filter(r => r.type === type);
+    recurring = await loadRecurringExpenses();
     loading = false;
   }
 
@@ -41,11 +36,9 @@
     const handler = () => refresh();
     window.addEventListener('expense-changed', handler);
     window.addEventListener('edit-expense', handler);
-    window.addEventListener('edit-income', handler);
     return () => {
       window.removeEventListener('expense-changed', handler);
       window.removeEventListener('edit-expense', handler);
-      window.removeEventListener('edit-income', handler);
     };
   });
 
@@ -115,7 +108,7 @@
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center gap-2">
         <i class="ph ph-repeat text-blue-600 text-lg"></i>
-        <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100">{t(type === 'income' ? 'recurring.titleIncome' : 'recurring.titleExpense')}</h2>
+        <h2 class="text-lg font-semibold text-slate-800 dark:text-slate-100">{t('recurring.titleExpense')}</h2>
       </div>
       {#if activeRecurring.length > 0}
         <div class="text-right">
@@ -151,8 +144,8 @@
               </div>
             </div>
             <div class="flex items-center gap-2 flex-shrink-0">
-              <span class="text-sm font-semibold {amountColorClass}">
-                {amountPrefix}{formatMoney(item.amount, getCurrentCurrency())}
+              <span class="text-sm font-semibold text-rose-600 dark:text-rose-400">
+                {formatMoney(item.amount, getCurrentCurrency())}
               </span>
               <button onclick={() => handlePause(item)} class="text-slate-400 hover:text-amber-600 transition-colors p-1" title={t('recurring.pause')}>
                 <i class="ph ph-pause text-sm"></i>

@@ -7,17 +7,16 @@ A personal finance tracker built with Svelte 5, TypeScript, Express, and MongoDB
 ## Features
 
 ### Landing Page & Routes
-The site root (`/`) is a minimal public landing page; the app itself lives under `/dashboard` (e.g. `/dashboard/expense`, `/dashboard/income/list`), with `/login` for sign-in. Old links like `/expense` redirect to their `/dashboard` equivalents.
+The site root (`/`) is a minimal public landing page; the app itself lives under `/dashboard` (e.g. `/dashboard/expense`, `/dashboard/expense/list`), with `/login` for sign-in. Old links like `/expense` redirect to their `/dashboard` equivalents.
 
 ### Dashboard
-A comprehensive overview featuring summary cards (total balance, income, expenses, net), an interactive category pie chart, a trend line chart showing spending patterns over time, budget progress bars with color-coded thresholds (green → amber → red), a list of upcoming recurring transactions, and your most recent transaction entries.
+A comprehensive overview featuring summary cards (total expenses, entry count, average), an interactive category pie chart, a trend line chart showing spending patterns over time, budget progress bars with color-coded thresholds (green → amber → red), a list of upcoming recurring transactions, and your most recent transaction entries.
 
 ### Transactions
-Add, edit, and delete income and expense entries with rich metadata including category, date, currency, and optional notes. Each entry supports custom categories, per-transaction currency selection, and flexible date picking with flatpickr for a smooth UX.
+Add, edit, and delete expense entries with rich metadata including category, date, currency, and optional notes. Each entry supports custom categories, per-transaction currency selection, and flexible date picking with flatpickr for a smooth UX.
 
 ![Expense View](/images/Expense.png)
 
-![Income View](/images/Income.png)
 
 ### Spaces (Hubs)
 Share a ledger with other accounts. Each Hub is a genuinely separate MongoDB database (see [Spaces](#spaces-hubs) below), invited by email, with per-member nicknames shown on every shared entry, chart, and summary. Up to 3 Hubs may exist across the whole app.
@@ -33,7 +32,7 @@ Chat with your financial data through a natural language interface powered by Gr
 ![AI Chat](/images/AI.png)
 
 ### Weekly Summaries
-AI-narrated recaps generated for each completed week, summarizing your income, expenses, net position, top spending categories, and week-over-week changes. Summaries are generated lazily on first request and then cached per user, with fallbacks to numeric data when AI services are unavailable.
+AI-narrated recaps generated for each completed week, summarizing your expenses, top spending categories, and week-over-week changes. Summaries are generated lazily on first request and then cached per user, with fallbacks to numeric data when AI services are unavailable.
 
 ![Summaries](/images/Summaries.png)
 
@@ -52,9 +51,6 @@ Instant updates across all your devices via Pusher WebSocket events. When WebSoc
 ### Notifications
 Non-intrusive notification system where pending Hub invites appear in the Header dropdown instead of disruptive popups. Notifications are delivered in real-time via Pusher and include accept/decline actions that can be taken directly from the notification panel.
 
-### Signed Balances
-Accurate financial tracking where the Total Balance is calculated as income minus expenses. This means expense-only ledgers or periods where you've spent more than you've earned will correctly display a negative balance, providing a true picture of your financial state.
-
 ### Dark Mode
 System-aware dark mode that automatically switches based on your OS preference. The toggle state is persisted to `localStorage` and can be manually overridden, with a smooth color transition across the entire application.
 
@@ -62,7 +58,7 @@ System-aware dark mode that automatically switches based on your OS preference. 
 Full English and Spanish translations for the entire interface, including views, forms, modals, charts, and the AI assistant. Switch languages from the Header dropdown, the login screen, or the Account view's Language card. Your choice persists in `localStorage` and defaults to your browser language (Spanish detected automatically). Locale-aware formatting is used throughout: numbers and dates follow the active locale, and the AI chat responds in your selected language. The dictionary architecture (`src/lib/i18n/`) makes adding more locales a matter of adding one file.
 
 ### Mobile-First Design
-Fully responsive layout with a dedicated mobile navigation experience. On mobile devices, a bottom navigation bar provides quick access to Dashboard, Expense, a floating Quick Add button, Income, Account, and AI views. The bottom nav features a concave center cutout with a raised gradient Quick Add button for one-tap transaction entry. The AI button opens the AI chat panel as a modal for quick access to the finance assistant. On desktop, a collapsible sidebar provides the same navigation.
+Fully responsive layout with a dedicated mobile navigation experience. On mobile devices, a bottom navigation bar provides quick access to Dashboard, Expense, a floating Quick Add button, Account, and AI views. The bottom nav features a concave center cutout with a raised gradient Quick Add button for one-tap transaction entry. The AI button opens the AI chat panel as a modal for quick access to the finance assistant. On desktop, a collapsible sidebar provides the same navigation.
 
 <div align="center">
   <img src="./images/Mobile.png" width="250" style="display: inline; margin: 0 10px;" />
@@ -105,7 +101,7 @@ SpendsWise/
 │   │   ├── i18n/               # en.ts, es.ts dictionaries + Message/Dict types
 │   │   └── constants.ts        # Currencies, colors, category icons
 │   ├── components/             # UI components (modals, forms, cards, charts, SpacesView pieces)
-│   └── views/                  # Dashboard, IncomeView, ExpenseView, AccountView, SpacesView, SummariesView
+│   └── views/                  # Dashboard, ExpenseView, AccountView, SpacesView, SummariesView
 ├── api/
 │   └── index.ts                # Vercel serverless entry (re-exports Express app)
 ├── server/                     # Express + TypeScript API
@@ -241,7 +237,6 @@ Session is managed via an HttpOnly cookie (`sw_session`). All state-changing req
 ```
 {
   userId: ObjectId,
-  type: "income" | "expense",
   amount: Number (0–1e12),
   category: String,
   currency: String (default "USD"),
@@ -305,7 +300,7 @@ Same shape as `Expense`, but `authorUserId` (the contributing member) in place o
   weekEndDate: String,
   timezone: String,
   narrative: String,      // AI-generated recap, or a numeric fallback if Groq is unavailable
-  stats: { totalIncome, totalExpense, net, transactionCount, byCategory, previousWeekExpense },
+  stats: { totalExpense, transactionCount, byCategory, previousWeekExpense },
   timestamps: true
 }
 ```

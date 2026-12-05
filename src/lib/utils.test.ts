@@ -14,7 +14,6 @@ import type { Expense } from "../types.js";
 function expense(overrides: Partial<Expense> & Pick<Expense, "amount" | "category" | "date">): Expense {
   const base: Expense = {
     id: Math.random().toString(36).slice(2),
-    type: "expense",
     amount: 0,
     category: "Other",
     date: "2026-01-01",
@@ -69,7 +68,6 @@ describe("calculateExpenseTrendData", () => {
     const items = [
       expense({ amount: 100, category: "A", date: "2026-01-10" }),
       expense({ amount: 50, category: "B", date: "2026-02-15" }),
-      expense({ amount: 999, category: "C", date: "2026-02-16", type: "income" }), // excluded
     ];
     const trend = await calculateExpenseTrendData(items, "all", "USD");
     expect(trend.periodLabel).toBe("All Time");
@@ -78,18 +76,6 @@ describe("calculateExpenseTrendData", () => {
     expect(trend.points[1].amount).toBe(50);
     expect(trend.total).toBe(150);
     expect(trend.average).toBe(75);
-  });
-
-  it("buckets income instead when asked for the income type", async () => {
-    const items = [
-      expense({ amount: 200, category: "Salary", date: "2026-01-10", type: "income" }),
-      expense({ amount: 100, category: "Salary", date: "2026-02-15", type: "income" }),
-      expense({ amount: 999, category: "Food", date: "2026-02-16" }), // expense, excluded
-    ];
-    const trend = await calculateExpenseTrendData(items, "all", "USD", "income");
-    expect(trend.points.map((p) => p.key)).toEqual(["2026-01", "2026-02"]);
-    expect(trend.total).toBe(300);
-    expect(trend.average).toBe(150);
   });
 
   it("returns an empty series when there are no expenses", async () => {

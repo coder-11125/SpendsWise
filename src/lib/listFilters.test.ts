@@ -5,7 +5,6 @@ import type { Expense } from "../types.js";
 function item(overrides: Partial<Expense> & Pick<Expense, "id" | "amount" | "date">): Expense {
   const base: Expense = {
     id: "x",
-    type: "income",
     amount: 0,
     category: "Salary",
     date: "2026-01-01",

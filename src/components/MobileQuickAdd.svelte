@@ -12,7 +12,6 @@
 
   const currencySymbol = $derived(getCurrencySymbol(getCurrentCurrency()));
 
-  let type = $state<'income' | 'expense'>('expense');
   let amount = $state(0);
   let category = $state('');
   let date = $state(new Date().toISOString().split('T')[0]);
@@ -96,7 +95,7 @@
   async function handleSubmit(e: Event) {
     e.preventDefault();
     error = '';
-    if (!type || Number.isNaN(amount) || !category || !date) {
+    if (Number.isNaN(amount) || !category || !date) {
       error = t('form.fillRequired');
       return;
     }
@@ -111,10 +110,9 @@
           isActive: true,
         };
       }
-      const entry = await saveTransaction({ type, amount, category, date, name, note, recurrence });
+      const entry = await saveTransaction({ amount, category, date, name, note, recurrence });
       if (entry) {
         addExpenseItem(entry);
-        type = 'expense';
         amount = 0;
         category = '';
         date = new Date().toISOString().split('T')[0];
@@ -183,19 +181,6 @@
       </div>
 
       <form onsubmit={handleSubmit} class="space-y-4">
-        <div class="flex gap-3">
-          <label class="flex-1 flex items-center justify-center gap-2 cursor-pointer border {type === 'expense' ? 'border-rose-300 bg-rose-50' : 'border-slate-200'} rounded-lg py-2.5 transition-colors">
-            <input type="radio" name="mqType" value="expense" bind:group={type} class="sr-only" />
-            <i class="ph ph-trend-down {type === 'expense' ? 'text-rose-600' : 'text-slate-400'}"></i>
-            <span class="text-sm font-medium {type === 'expense' ? 'text-rose-600' : 'text-slate-600'}">{t('type.expense')}</span>
-          </label>
-          <label class="flex-1 flex items-center justify-center gap-2 cursor-pointer border {type === 'income' ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200'} rounded-lg py-2.5 transition-colors">
-            <input type="radio" name="mqType" value="income" bind:group={type} class="sr-only" />
-            <i class="ph ph-trend-up {type === 'income' ? 'text-emerald-600' : 'text-slate-400'}"></i>
-            <span class="text-sm font-medium {type === 'income' ? 'text-emerald-600' : 'text-slate-600'}">{t('type.income')}</span>
-          </label>
-        </div>
-
         {#if spaces.length > 0}
           <div>
             <label for="mqSpace" class="block text-sm font-medium text-slate-700 mb-1">{t('form.space')}</label>
@@ -245,7 +230,6 @@
           <label for="mqCategory" class="block text-sm font-medium text-slate-700 mb-1">{t('form.categoryType')}</label>
           <CategorySelect
             id="mqCategory"
-            type={type}
             bind:value={category}
             selectClass="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
           />
