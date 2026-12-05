@@ -21,9 +21,9 @@ describe("language registry", () => {
 
   it("maps browser tags to supported codes", () => {
     expect(matchBrowserLanguage("pt-BR")).toBe("pt");
-    expect(matchBrowserLanguage("zh-TW")).toBe("zh-Hant");
+    expect(matchBrowserLanguage("zh-TW")).toBe("zh");
     expect(matchBrowserLanguage("zh-CN")).toBe("zh");
-    expect(matchBrowserLanguage("tl")).toBe("fil");
+    expect(matchBrowserLanguage("tl")).toBeNull();
     expect(matchBrowserLanguage("xx")).toBeNull();
   });
 });

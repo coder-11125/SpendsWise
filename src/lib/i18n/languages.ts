@@ -30,51 +30,13 @@ export const languages: LanguageInfo[] = [
   L("id", "Bahasa Indonesia", "Indonesian", "id"),
   L("de", "Deutsch", "German", "de"),
   L("ja", "日本語", "Japanese", "ja"),
-  L("pcm", "Naijá (Pidgin)", "Nigerian Pidgin"),
-  L("mr", "मराठी", "Marathi"),
-  L("te", "తెలుగు", "Telugu"),
-  L("tr", "Türkçe", "Turkish", "tr"),
-  L("ta", "தமிழ்", "Tamil"),
-  L("zh-Hant", "繁體中文", "Traditional Chinese", "zh-tw"),
-  L("vi", "Tiếng Việt", "Vietnamese", "vn"),
-  L("ko", "한국어", "Korean", "ko"),
-  L("it", "Italiano", "Italian", "it"),
-  L("th", "ไทย", "Thai", "th"),
-  L("gu", "ગુજરાતી", "Gujarati"),
-  L("fa", "فارسی", "Persian", "fa", "rtl"),
-  L("pl", "Polski", "Polish", "pl"),
-  L("uk", "Українська", "Ukrainian", "uk"),
-  L("kn", "ಕನ್ನಡ", "Kannada"),
-  L("ml", "മലയാളം", "Malayalam"),
-  L("pa", "ਪੰਜਾਬੀ", "Punjabi", "pa"),
-  L("sw", "Kiswahili", "Swahili"),
-  L("fil", "Filipino", "Filipino"),
-  L("nl", "Nederlands", "Dutch", "nl"),
-  L("ro", "Română", "Romanian", "ro"),
-  L("ha", "Hausa", "Hausa"),
-  L("my", "မြန်မာ", "Burmese", "my"),
-  L("ms", "Bahasa Melayu", "Malay", "ms"),
-  L("el", "Ελληνικά", "Greek", "gr"),
-  L("cs", "Čeština", "Czech", "cs"),
-  L("sv", "Svenska", "Swedish", "sv"),
-  L("hu", "Magyar", "Hungarian", "hu"),
-  L("he", "עברית", "Hebrew", "he", "rtl"),
-  L("am", "አማርኛ", "Amharic"),
-  L("ne", "नेपाली", "Nepali"),
-  L("si", "සිංහල", "Sinhala", "si"),
-  L("km", "ខ្មែរ", "Khmer", "km"),
-  L("bg", "Български", "Bulgarian", "bg"),
-  L("hr", "Hrvatski", "Croatian", "hr"),
-  L("da", "Dansk", "Danish", "da"),
-  L("fi", "Suomi", "Finnish", "fi"),
 ];
 
 export const languageByCode: Record<string, LanguageInfo> = Object.fromEntries(languages.map((l) => [l.code, l]));
 
 // Browser language tags that should map onto a differently-coded language.
 const BROWSER_ALIASES: Record<string, string> = {
-  "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant", "zh-hant": "zh-Hant",
-  tl: "fil", iw: "he", nb: "da", nn: "da", no: "da", sr: "hr", bs: "hr",
+  "zh-tw": "zh", "zh-hk": "zh", "zh-mo": "zh", "zh-hant": "zh",
 };
 
 /** Map a navigator.language tag (e.g. "pt-BR", "zh-TW") to a supported code, or null. */
@@ -82,7 +44,6 @@ export function matchBrowserLanguage(tag: string): string | null {
   const lower = tag.toLowerCase();
   if (BROWSER_ALIASES[lower]) return BROWSER_ALIASES[lower];
   const base = lower.split("-")[0];
-  if (BROWSER_ALIASES[base] && base !== "zh") return BROWSER_ALIASES[base];
   const hit = languages.find((l) => l.code.toLowerCase() === base);
   return hit ? hit.code : null;
 }

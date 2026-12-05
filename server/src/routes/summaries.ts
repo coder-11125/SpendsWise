@@ -207,7 +207,7 @@ function moneyFormatter(lang: string, currency: string): (n: number) => string {
 }
 
 const SENTENCE_END: Record<string, string> = {
-  zh: "。", "zh-Hant": "。", ja: "。", hi: "।", bn: "।", mr: "।", ne: "।", am: "።", my: "။",
+  zh: "。", ja: "。", hi: "।", bn: "।",
 };
 
 function fallbackNarrative(stats: WeekStats, lang: string, currency: string): string {
